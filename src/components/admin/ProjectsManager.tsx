@@ -9,6 +9,7 @@ import {
   updateProject,
   deleteProject,
   reorderProjects,
+  setProjectFeatured,
   createCategory,
   uploadAssetFile,
   fetchAdminExperiences,
@@ -28,6 +29,8 @@ import {
   FaTimes,
   FaCheck,
   FaGripVertical,
+  FaStar,
+  FaRegStar,
 } from "react-icons/fa";
 import { motion, AnimatePresence } from "framer-motion";
 import { DragDropProvider } from "@dnd-kit/react";
@@ -35,6 +38,7 @@ import { move } from "@dnd-kit/helpers";
 import SortableCard from "./SortableCard";
 import SkillChips from "../projects/SkillChips";
 import SkillIcon from "../Skills/SkillIcon";
+import { SHOWCASE_PRESET_COLORS } from "../projects/FeaturedProjectStack";
 
 /* Stable empty reference. `useQuery({...})` destructured as `data = []` mints a
    fresh array on every render when data is undefined, which makes it useless as
@@ -63,7 +67,11 @@ export default function ProjectsManager() {
   const [slug, setSlug] = useState("");
   const [slugTouched, setSlugTouched] = useState(false);
   const [selectedSkillIds, setSelectedSkillIds] = useState<string[]>([]);
+  const [isFeatured, setIsFeatured] = useState(false);
+  const [showcaseImageUrl, setShowcaseImageUrl] = useState("");
+  const [showcaseColor, setShowcaseColor] = useState("");
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [uploadingShowcase, setUploadingShowcase] = useState(false);
 
   // Inline Category / Tag Creation State
   const [newCatEn, setNewCatEn] = useState("");
@@ -118,6 +126,25 @@ export default function ProjectsManager() {
     onError: (err: Error) => {
       setOrderedProjects(projects); // put it back where the server still has it
       setOrderError(err.message);
+    },
+  });
+
+  const featuredMutation = useMutation({
+    mutationFn: ({ id, next }: { id: string; next: boolean }) =>
+      setProjectFeatured(id, next),
+    onMutate: ({ id, next }) => {
+      setOrderError("");
+      setOrderedProjects((prev) =>
+        prev.map((p) => (p.id === id ? { ...p, is_featured: next } : p)),
+      );
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-projects"] });
+      queryClient.invalidateQueries({ queryKey: ["projects"] });
+    },
+    onError: (err: Error) => {
+      setOrderedProjects(projects);
+      setOrderError(t("manage.projects.featuredFailed", { error: err.message }));
     },
   });
 
@@ -178,6 +205,9 @@ export default function ProjectsManager() {
       setSlug(project.slug || "");
       setSlugTouched(true);
       setSelectedSkillIds((project.skills ?? []).map((sk) => sk.id));
+      setIsFeatured(Boolean(project.is_featured));
+      setShowcaseImageUrl(project.showcase_image_url || "");
+      setShowcaseColor(project.showcase_color || "");
     } else {
       setEditingProject(null);
       setTitleEn("");
@@ -192,6 +222,9 @@ export default function ProjectsManager() {
       setSlug("");
       setSlugTouched(false);
       setSelectedSkillIds([]);
+      setIsFeatured(false);
+      setShowcaseImageUrl("");
+      setShowcaseColor("");
       setSkillFilter("");
     }
     setIsModalOpen(true);
@@ -214,6 +247,20 @@ export default function ProjectsManager() {
       setFormError(err.message);
     } finally {
       setUploadingImage(false);
+    }
+  };
+
+  const handleShowcaseUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      setUploadingShowcase(true);
+      const url = await uploadAssetFile(file, "projects/showcase");
+      setShowcaseImageUrl(url);
+    } catch (err: any) {
+      setFormError(err.message);
+    } finally {
+      setUploadingShowcase(false);
     }
   };
 
@@ -242,6 +289,9 @@ export default function ProjectsManager() {
       live_url: liveUrl.trim() || null,
       category_id: categoryId ? Number(categoryId) : null,
       experience_id: experienceId || null,
+      is_featured: isFeatured,
+      showcase_image_url: showcaseImageUrl.trim() || null,
+      showcase_color: showcaseColor.trim() || null,
       skill_ids: selectedSkillIds,
     };
 
@@ -271,20 +321,37 @@ export default function ProjectsManager() {
    */
   const listIsUnfiltered = search.trim() === "";
   const dragEnabled = listIsUnfiltered && !reorderMutation.isPending;
+  const featuredCount = orderedProjects.filter((p) => p.is_featured).length;
 
   return (
     <div className="flex flex-col gap-6">
       {/* Top action bar */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-        <div className="relative flex-1 max-w-md">
-          <FaSearch size={13} className="absolute left-3.5 top-1/2 -translate-y-1/2" style={{ color: "var(--color-muted)" }} />
-          <input
-            type="text"
-            placeholder={t("manage.projects.searchPlaceholder")}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="form-input pl-10"
-          />
+        <div className="flex flex-1 items-center gap-3 max-w-xl">
+          <div className="relative flex-1">
+            <FaSearch size={13} className="absolute left-3.5 top-1/2 -translate-y-1/2" style={{ color: "var(--color-muted)" }} />
+            <input
+              type="text"
+              placeholder={t("manage.projects.searchPlaceholder")}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="form-input pl-10"
+            />
+          </div>
+          {featuredCount > 0 && (
+            <span
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold border whitespace-nowrap"
+              style={{
+                background: "rgba(245, 158, 11, 0.1)",
+                borderColor: "rgba(245, 158, 11, 0.28)",
+                color: "#f59e0b",
+                fontFamily: "var(--font-mono)",
+              }}
+            >
+              <FaStar size={11} />
+              <span>{t("manage.projects.featuredCount", { count: featuredCount })}</span>
+            </span>
+          )}
         </div>
 
         <button
@@ -385,6 +452,45 @@ export default function ProjectsManager() {
                   >
                     <FaGripVertical size={12} />
                   </button>
+                  {/* Quick toggle for the homepage sticky-scroll showcase */}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      featuredMutation.mutate({
+                        id: project.id,
+                        next: !project.is_featured,
+                      })
+                    }
+                    disabled={featuredMutation.isPending}
+                    aria-label={
+                      project.is_featured
+                        ? t("manage.projects.toggleFeaturedRemove")
+                        : t("manage.projects.toggleFeaturedAdd")
+                    }
+                    title={
+                      project.is_featured
+                        ? t("manage.projects.toggleFeaturedRemove")
+                        : t("manage.projects.toggleFeaturedAdd")
+                    }
+                    className="absolute top-2 right-2 z-10 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold transition-all"
+                    style={
+                      project.is_featured
+                        ? {
+                            background: "rgba(245, 158, 11, 0.92)",
+                            borderColor: "rgba(245, 158, 11, 1)",
+                            color: "#0a0a0a",
+                          }
+                        : {
+                            background: "var(--color-surface)",
+                            borderColor: "var(--color-border)",
+                            color: "var(--color-muted)",
+                          }
+                    }
+                  >
+                    {project.is_featured ? <FaStar size={11} /> : <FaRegStar size={11} />}
+                    {project.is_featured && <span>{t("manage.projects.featuredBadge")}</span>}
+                  </button>
+
                   {/* Image Cover */}
                   <div
                     className="relative h-44 w-full overflow-hidden border-b"
@@ -404,7 +510,7 @@ export default function ProjectsManager() {
 
                     {catName && (
                       <span
-                        className="absolute top-3 left-3 px-3 py-1 rounded-full text-[10px] font-bold font-mono border"
+                        className="absolute bottom-2.5 left-2.5 px-3 py-1 rounded-full text-[10px] font-bold font-mono border"
                         style={{
                           background: "var(--color-surface)",
                           borderColor: "var(--color-border)",
@@ -697,6 +803,165 @@ export default function ProjectsManager() {
                       {t("manage.projects.slugHint")}
                     </p>
                   </div>
+                </div>
+
+                {/* Mainstream Sticky-Scroll Showcase Flag & Options */}
+                <div
+                  className="p-4 rounded-lg border flex flex-col gap-4"
+                  style={{
+                    background: "var(--color-surface-2)",
+                    borderColor: isFeatured ? "rgba(245, 158, 11, 0.45)" : "var(--color-border)",
+                  }}
+                >
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold flex items-center gap-1.5" style={{ color: "var(--color-text)" }}>
+                        <FaStar size={11} style={{ color: isFeatured ? "#f59e0b" : "var(--color-muted)" }} />
+                        <span>{t("manage.projects.featuredSection")}</span>
+                      </span>
+                      <p className="text-[11px] leading-relaxed" style={{ color: "var(--color-muted)" }}>
+                        {t("manage.projects.featuredHint")}
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      role="switch"
+                      dir="ltr"
+                      aria-checked={isFeatured}
+                      onClick={() => setIsFeatured((v) => !v)}
+                      className="relative inline-flex h-6 w-11 flex-shrink-0 items-center rounded-full border transition-colors"
+                      style={{
+                        background: isFeatured ? "#f59e0b" : "var(--color-surface)",
+                        borderColor: isFeatured ? "#f59e0b" : "var(--color-border)",
+                      }}
+                    >
+                      <span
+                        className="inline-block h-4 w-4 rounded-full transition-transform"
+                        style={{
+                          background: isFeatured ? "#0a0a0a" : "var(--color-muted)",
+                          transform: isFeatured ? "translateX(22px)" : "translateX(3px)",
+                        }}
+                      />
+                    </button>
+                  </div>
+
+                  {isFeatured && (
+                    <div className="flex flex-col gap-4 pt-3 border-t" style={{ borderColor: "var(--color-border)" }}>
+                      {/* Dedicated Showcase Image */}
+                      <div>
+                        <label className="text-xs font-medium mb-1 block" style={{ color: "var(--color-muted)" }}>
+                          {t("manage.projects.showcaseImage")}
+                        </label>
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="text"
+                            value={showcaseImageUrl}
+                            onChange={(e) => setShowcaseImageUrl(e.target.value)}
+                            placeholder="https://... (optional mockup image)"
+                            className="form-input flex-1"
+                          />
+                          <label
+                            className="cursor-pointer flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold border transition-all"
+                            style={{
+                              background: "var(--color-surface)",
+                              borderColor: "var(--color-border)",
+                              color: "var(--color-text)",
+                            }}
+                          >
+                            {uploadingShowcase ? (
+                              <FaSpinner size={12} className="animate-spin" />
+                            ) : (
+                              <FaUpload size={12} />
+                            )}
+                            <span>Upload</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              onChange={handleShowcaseUpload}
+                              disabled={uploadingShowcase}
+                              className="hidden"
+                            />
+                          </label>
+                        </div>
+                        <p className="text-[11px] mt-1" style={{ color: "var(--color-muted)" }}>
+                          {t("manage.projects.showcaseImageHint")}
+                        </p>
+                        {(showcaseImageUrl || imageUrl) && (
+                          <div
+                            className="mt-2 h-24 w-44 rounded-lg overflow-hidden border flex items-center justify-center p-1"
+                            style={{
+                              borderColor: "var(--color-border)",
+                              background: showcaseColor || "var(--color-surface)",
+                            }}
+                          >
+                            <img
+                              src={showcaseImageUrl || imageUrl}
+                              alt="Showcase Preview"
+                              className="max-h-full max-w-full object-contain"
+                            />
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Showcase Card Accent Color */}
+                      <div>
+                        <label className="text-xs font-medium mb-1.5 block" style={{ color: "var(--color-muted)" }}>
+                          {t("manage.projects.showcaseColor")}
+                        </label>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setShowcaseColor("")}
+                            className="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all"
+                            style={{
+                              background: !showcaseColor ? "var(--color-primary)" : "var(--color-surface)",
+                              color: !showcaseColor ? "var(--color-bg)" : "var(--color-muted)",
+                              borderColor: !showcaseColor ? "var(--color-primary)" : "var(--color-border)",
+                            }}
+                          >
+                            {t("manage.projects.showcaseColorAuto")}
+                          </button>
+
+                          {SHOWCASE_PRESET_COLORS.map((hex) => {
+                            const selected = showcaseColor.toLowerCase() === hex.toLowerCase();
+                            return (
+                              <button
+                                key={hex}
+                                type="button"
+                                onClick={() => setShowcaseColor(hex)}
+                                title={hex}
+                                className="w-6 h-6 rounded-full border-2 transition-transform"
+                                style={{
+                                  background: hex,
+                                  borderColor: selected ? "#ffffff" : "transparent",
+                                  boxShadow: selected ? "0 0 0 2px var(--color-primary)" : "none",
+                                  transform: selected ? "scale(1.1)" : undefined,
+                                }}
+                              />
+                            );
+                          })}
+
+                          <label
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-mono cursor-pointer"
+                            style={{
+                              background: "var(--color-surface)",
+                              borderColor: "var(--color-border)",
+                              color: "var(--color-muted)",
+                            }}
+                          >
+                            <input
+                              type="color"
+                              value={/^#[0-9a-fA-F]{6}$/.test(showcaseColor) ? showcaseColor : "#0F9D7A"}
+                              onChange={(e) => setShowcaseColor(e.target.value)}
+                              className="w-4 h-4 rounded border-0 bg-transparent cursor-pointer p-0"
+                            />
+                            <span>{showcaseColor || "#Auto"}</span>
+                          </label>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 {/* Associated Experience — optional by design: personal

@@ -24,11 +24,13 @@ export default function ProjectDetail() {
     enabled: !!slug,
   });
 
+  const coverImage = project?.image_url || project?.showcase_image_url;
+
   useDocumentMeta({
     title: project?.title,
     description: project?.description,
     canonicalPath: project ? `/projects/${project.slug}` : undefined,
-    image: project?.image_url,
+    image: coverImage,
   });
 
   if (isLoading) {
@@ -87,9 +89,9 @@ export default function ProjectDetail() {
           className="relative overflow-hidden rounded-2xl aspect-video flex items-center justify-center"
           style={{ background: "var(--color-surface-2)", border: "1px solid var(--color-border)" }}
         >
-          {project.image_url && !imgFailed ? (
+          {coverImage && !imgFailed ? (
             <img
-              src={project.image_url}
+              src={coverImage}
               alt={project.title}
               className="w-full h-full object-contain"
               onError={() => setImgFailed(true)}
@@ -106,7 +108,7 @@ export default function ProjectDetail() {
                   opacity: 0.4,
                 }}
               >
-                {project.image_url ? t("projects.imageError") : t("projects.noImage")}
+                {coverImage ? t("projects.imageError") : t("projects.noImage")}
               </span>
             </div>
           )}

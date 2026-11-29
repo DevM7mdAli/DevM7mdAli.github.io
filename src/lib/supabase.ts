@@ -47,6 +47,12 @@ export type Project = {
   category_id?: number | null;
   /** Manual display position, lowest first. Set by dragging in /manage. */
   sort_order?: number;
+  /** Flagged "mainstream" projects rendered in the sticky-scroll showcase. */
+  is_featured?: boolean;
+  /** Optional dedicated showcase image; falls back to `image_url`. */
+  showcase_image_url?: string | null;
+  /** Optional hex accent colour for the sticky showcase card. */
+  showcase_color?: string | null;
   /** Nullable FK — personal projects leave this null. */
   experience_id?: string | null;
   category: ProjectCategory | null;
@@ -117,7 +123,7 @@ export type SkillRow = { group: SkillGroup; skills: Skill[] };
 
 /* ── Selects ────────────────────────────────────────────── */
 
-const projectSelect = (locale: Locale) => `
+const projectSelect = (locale: Locale, includeShowcase = true) => `
   id,
   slug,
   image_url,
@@ -126,6 +132,7 @@ const projectSelect = (locale: Locale) => `
   category_id,
   experience_id,
   sort_order,
+  ${includeShowcase ? "is_featured, showcase_image_url, showcase_color," : ""}
   title:title_${locale},
   description:description_${locale},
   category:project_categories (
@@ -146,6 +153,42 @@ const projectSelect = (locale: Locale) => `
     is_current
   )
 `;
+
+/**
+ * Tracks whether migration 0007 (`is_featured`, `showcase_image_url`,
+ * `showcase_color`) has been applied on Supabase. If a query hits a
+ * missing-column error, we flip this to false and retry cleanly so the public
+ * site never breaks before the SQL migration is run.
+ */
+let showcaseSchemaAvailable = true;
+
+function isMissingShowcaseColumnError(error: { code?: string; message?: string } | null): boolean {
+  if (!error) return false;
+  const msg = (error.message ?? "").toLowerCase();
+  return (
+    error.code === "42703" ||
+    error.code === "PGRST204" ||
+    msg.includes("is_featured") ||
+    msg.includes("showcase_image_url") ||
+    msg.includes("showcase_color")
+  );
+}
+
+/**
+ * Before migration 0007 is applied, pick the top 4 projects that have cover
+ * images so the sticky-scroll showcase is visible immediately out of the box.
+ * Once the DB column exists, the stored `is_featured` flag is authoritative.
+ */
+function applyFallbackFeatured(projects: Project[]): Project[] {
+  let picked = 0;
+  return projects.map((p) => {
+    if (p.image_url && picked < 4) {
+      picked += 1;
+      return { ...p, is_featured: true };
+    }
+    return { ...p, is_featured: false };
+  });
+}
 
 const experienceSelect = (locale: Locale) => `
   id,
@@ -172,17 +215,33 @@ function flattenSkills(rows: any): Skill[] {
 /* ── Public queries ─────────────────────────────────────── */
 
 export async function fetchProjects(locale: Locale): Promise<Project[]> {
-  const { data, error } = await supabase
+  let { data, error } = await supabase
     .from("projects")
-    .select(projectSelect(locale))
+    .select(projectSelect(locale, showcaseSchemaAvailable))
     .order("sort_order", { ascending: true })
     .order("created_at", { ascending: false });
+
+  if (error && showcaseSchemaAvailable && isMissingShowcaseColumnError(error)) {
+    showcaseSchemaAvailable = false;
+    ({ data, error } = await supabase
+      .from("projects")
+      .select(projectSelect(locale, false))
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: false }));
+  }
 
   if (error) {
     console.error("fetchProjects error:", error);
     return [];
   }
-  return (data ?? []).map((p: any) => ({ ...p, skills: flattenSkills(p.skills) })) as Project[];
+  const rows = (data ?? []).map((p: any) => ({
+    ...p,
+    is_featured: Boolean(p.is_featured),
+    showcase_image_url: p.showcase_image_url ?? null,
+    showcase_color: p.showcase_color ?? null,
+    skills: flattenSkills(p.skills),
+  })) as Project[];
+  return showcaseSchemaAvailable ? rows : applyFallbackFeatured(rows);
 }
 
 /** Detail-page fetch. Returns null for an unknown slug so the route can 404. */
@@ -190,18 +249,33 @@ export async function fetchProjectBySlug(
   slug: string,
   locale: Locale,
 ): Promise<Project | null> {
-  const { data, error } = await supabase
+  let { data, error } = await supabase
     .from("projects")
-    .select(projectSelect(locale))
+    .select(projectSelect(locale, showcaseSchemaAvailable))
     .eq("slug", slug)
     .maybeSingle();
+
+  if (error && showcaseSchemaAvailable && isMissingShowcaseColumnError(error)) {
+    showcaseSchemaAvailable = false;
+    ({ data, error } = await supabase
+      .from("projects")
+      .select(projectSelect(locale, false))
+      .eq("slug", slug)
+      .maybeSingle());
+  }
 
   if (error) {
     console.error("fetchProjectBySlug error:", error);
     return null;
   }
   if (!data) return null;
-  return { ...(data as any), skills: flattenSkills((data as any).skills) } as Project;
+  return {
+    ...(data as any),
+    is_featured: Boolean((data as any).is_featured),
+    showcase_image_url: (data as any).showcase_image_url ?? null,
+    showcase_color: (data as any).showcase_color ?? null,
+    skills: flattenSkills((data as any).skills),
+  } as Project;
 }
 
 export async function fetchExperiences(locale: Locale): Promise<Experience[]> {
@@ -239,18 +313,34 @@ export async function fetchProjectsByExperience(
   experienceId: string,
   locale: Locale,
 ): Promise<Project[]> {
-  const { data, error } = await supabase
+  let { data, error } = await supabase
     .from("projects")
-    .select(projectSelect(locale))
+    .select(projectSelect(locale, showcaseSchemaAvailable))
     .eq("experience_id", experienceId)
     .order("sort_order", { ascending: true })
     .order("created_at", { ascending: false });
+
+  if (error && showcaseSchemaAvailable && isMissingShowcaseColumnError(error)) {
+    showcaseSchemaAvailable = false;
+    ({ data, error } = await supabase
+      .from("projects")
+      .select(projectSelect(locale, false))
+      .eq("experience_id", experienceId)
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: false }));
+  }
 
   if (error) {
     console.error("fetchProjectsByExperience error:", error);
     return [];
   }
-  return (data ?? []).map((p: any) => ({ ...p, skills: flattenSkills(p.skills) })) as Project[];
+  return (data ?? []).map((p: any) => ({
+    ...p,
+    is_featured: Boolean(p.is_featured),
+    showcase_image_url: p.showcase_image_url ?? null,
+    showcase_color: p.showcase_color ?? null,
+    skills: flattenSkills(p.skills),
+  })) as Project[];
 }
 
 export async function fetchProfileSettings(): Promise<ProfileSettings | null> {
@@ -372,17 +462,38 @@ export type CreateProjectPayload = {
   category_id?: number | null;
   /** null = a personal project, not tied to any job. */
   experience_id?: string | null;
+  is_featured?: boolean;
+  showcase_image_url?: string | null;
+  showcase_color?: string | null;
   skill_ids?: string[];
 };
+
+const SHOWCASE_MIGRATION_HINT =
+  "Showcase columns aren't in Supabase yet. Run supabase/migrations/0007_featured_projects.sql in the Supabase SQL Editor, then try again.";
 
 export async function createProject(payload: CreateProjectPayload) {
   const { skill_ids = [], ...projectData } = payload;
 
-  const { data: project, error } = await supabase
+  let { data: project, error } = await supabase
     .from("projects")
     .insert([projectData])
     .select()
     .single();
+
+  if (error && isMissingShowcaseColumnError(error)) {
+    const wantsShowcase =
+      Boolean(projectData.is_featured) ||
+      Boolean(projectData.showcase_image_url) ||
+      Boolean(projectData.showcase_color);
+    if (wantsShowcase) throw new Error(SHOWCASE_MIGRATION_HINT);
+
+    const { is_featured, showcase_image_url, showcase_color, ...baseData } = projectData;
+    ({ data: project, error } = await supabase
+      .from("projects")
+      .insert([baseData])
+      .select()
+      .single());
+  }
 
   if (error) throw new Error(error.message);
 
@@ -399,7 +510,19 @@ export async function createProject(payload: CreateProjectPayload) {
 export async function updateProject(id: string, payload: CreateProjectPayload) {
   const { skill_ids, ...projectData } = payload;
 
-  const { error } = await supabase.from("projects").update(projectData).eq("id", id);
+  let { error } = await supabase.from("projects").update(projectData).eq("id", id);
+
+  if (error && isMissingShowcaseColumnError(error)) {
+    const wantsShowcase =
+      Boolean(projectData.is_featured) ||
+      Boolean(projectData.showcase_image_url) ||
+      Boolean(projectData.showcase_color);
+    if (wantsShowcase) throw new Error(SHOWCASE_MIGRATION_HINT);
+
+    const { is_featured, showcase_image_url, showcase_color, ...baseData } = projectData;
+    ({ error } = await supabase.from("projects").update(baseData).eq("id", id));
+  }
+
   if (error) throw new Error(error.message);
 
   if (skill_ids !== undefined) {
@@ -415,6 +538,20 @@ export async function updateProject(id: string, payload: CreateProjectPayload) {
         .insert(skill_ids.map((skill_id) => ({ project_id: id, skill_id })));
       if (skillErr) throw new Error(`Project saved, but skills failed: ${skillErr.message}`);
     }
+  }
+}
+
+/** Toggle a single project's sticky-showcase flag without touching other fields. */
+export async function setProjectFeatured(id: string, is_featured: boolean) {
+  const { error } = await supabase
+    .from("projects")
+    .update({ is_featured })
+    .eq("id", id);
+  if (error) {
+    if (isMissingShowcaseColumnError(error)) {
+      throw new Error(SHOWCASE_MIGRATION_HINT);
+    }
+    throw new Error(error.message);
   }
 }
 

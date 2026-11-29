@@ -6,12 +6,14 @@ import type { Project } from "../../lib/supabase";
 export default function ProjectGrid({
   projects,
   staggerFrom,
+  showFeaturedBadge = false,
 }: {
   projects: Project[];
   staggerFrom?: number;
+  showFeaturedBadge?: boolean;
 }) {
   return (
-    <div className="flex flex-row flex-wrap justify-center gap-6">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
       <AnimatePresence mode="popLayout">
         {projects.map((project, i) => (
           <motion.div
@@ -23,10 +25,10 @@ export default function ProjectGrid({
             transition={{
               duration: 0.3,
               delay:
-                staggerFrom != null && i >= staggerFrom ? (i - staggerFrom) * 0.08 : 0,
+                staggerFrom != null && i >= staggerFrom ? (i - staggerFrom) * 0.07 : 0,
             }}
           >
-            <InfoPart project={project} />
+            <InfoPart project={project} showFeaturedBadge={showFeaturedBadge} />
           </motion.div>
         ))}
       </AnimatePresence>

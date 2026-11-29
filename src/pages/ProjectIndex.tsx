@@ -78,7 +78,7 @@ export default function ProjectIndex() {
             })}
           </div>
 
-          <ProjectGrid projects={filtered} />
+          <ProjectGrid projects={filtered} showFeaturedBadge />
         </>
       )}
     </PageShell>

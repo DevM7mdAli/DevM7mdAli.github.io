@@ -69,7 +69,7 @@ html {
 html,
 body,
 #root {
-  height: 100%;
+  min-height: 100%;
 }
 
 body {
@@ -78,7 +78,9 @@ body {
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
+  /* `clip` instead of `hidden`: overflow-x: hidden creates a scroll container
+     that breaks position: sticky inside the featured projects stack. */
+  overflow-x: clip;
 }
 
 /* Full-bleed: breaks out of any constrained parent to span 100vw */
@@ -322,18 +324,44 @@ html:not(.dark) .hero-grid {
      too made the card lift twice and the two transitions fight. */
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 14px;
+  border-radius: 18px;
   overflow: hidden;
   transition:
     box-shadow 0.3s ease,
     border-color 0.25s ease;
 }
 .project-card:hover {
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.4);
-  border-color: var(--color-primary);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.42);
+  border-color: rgba(255, 255, 255, 0.28);
 }
 html:not(.dark) .project-card:hover {
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.11);
+  border-color: rgba(0, 0, 0, 0.28);
+}
+
+/* ── Featured sticky showcase card ─────────────────────── */
+.featured-showcase-card {
+  border-radius: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    0 -14px 44px rgba(0, 0, 0, 0.28),
+    0 24px 64px rgba(0, 0, 0, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  transition: box-shadow 0.35s ease, border-color 0.3s ease;
+}
+html:not(.dark) .featured-showcase-card {
+  box-shadow:
+    0 -10px 36px rgba(0, 0, 0, 0.12),
+    0 24px 56px rgba(0, 0, 0, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+.featured-showcase-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, black 10%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, black 10%, transparent 100%);
 }
 
 /* ── Admin surface ─────────────────────────────────────── */
