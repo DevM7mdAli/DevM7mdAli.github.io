@@ -122,13 +122,18 @@ export default function InfoPart({ project, showFeaturedBadge = false }: InfoPar
         </div>
 
         {imgState === "loading" && (
-          <div
-            className="w-7 h-7 rounded-full border-2 border-t-transparent animate-spin"
-            style={{ borderColor: "var(--color-muted)" }}
-          />
+          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <div
+              className="w-7 h-7 rounded-full border-2 animate-spin"
+              style={{
+                borderColor: "var(--color-muted)",
+                borderTopColor: "transparent",
+              }}
+            />
+          </div>
         )}
 
-        {image_url && (
+        {image_url && imgState !== "error" && (
           <>
             {imgState === "loaded" && (
               <img
@@ -141,8 +146,8 @@ export default function InfoPart({ project, showFeaturedBadge = false }: InfoPar
             <img
               src={image_url}
               alt=""
-              className={`card-zoom relative z-[1] w-full h-full object-contain p-3 ${
-                imgState === "loaded" ? "opacity-100" : "opacity-0 absolute"
+              className={`card-zoom z-[1] w-full h-full object-contain p-3 ${
+                imgState === "loaded" ? "relative opacity-100" : "absolute inset-0 opacity-0"
               }`}
               onLoad={() => setImgState("loaded")}
               onError={() => setImgState("error")}
