@@ -51,14 +51,9 @@ import { getLenis, useSmoothScroll } from "./hooks/useSmoothScroll";
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
-function SectionDivider() {
-  return (
-    <div className="flex items-center gap-6 py-16 sm:py-24">
-      <div className="flex-1 h-px" style={{ background: "linear-gradient(to right, transparent, var(--color-border))" }} />
-      <div className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: "var(--color-border)" }} />
-      <div className="flex-1 h-px" style={{ background: "linear-gradient(to left, transparent, var(--color-border))" }} />
-    </div>
-  );
+/** Vertical rhythm between homepage chapters (replaces the old dot rule). */
+function SectionGap() {
+  return <div aria-hidden className="h-28 sm:h-40" />;
 }
 
 const router = createBrowserRouter(
@@ -146,13 +141,13 @@ function HolderElement() {
         />
 
         <div className="flex flex-col px-6 sm:px-10 lg:px-16 max-w-7xl mx-auto pb-24">
-          <SectionDivider />
+          <SectionGap />
           <Skills />
-          <SectionDivider />
+          <SectionGap />
           <ExperienceSection />
-          <SectionDivider />
+          <SectionGap />
           <ProjectCard />
-          <SectionDivider />
+          <SectionGap />
           <ContactForm />
         </div>
       </main>

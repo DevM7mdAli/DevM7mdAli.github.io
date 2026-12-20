@@ -268,7 +268,10 @@ export default function AboutCard({
           <span>{t("about.location")}</span>
         </motion.p>
 
-        <h1 className="hero-name" aria-label={t("about.name")}>
+        <h1 className="hero-name">
+          {/* Real text for screen readers, in-page find and translation; the
+              animated copy below is presentation only. */}
+          <span className="sr-only">{t("about.name")}</span>
           <span className="block" aria-hidden>
             <MaskWord delay={INTRO + 0.05}>{first}</MaskWord>
           </span>

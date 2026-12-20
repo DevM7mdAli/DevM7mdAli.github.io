@@ -662,6 +662,69 @@ html:not(.dark) .hero-line-glow {
   }
 }
 
+/* ── Section header (shared) ────────────────────────────── */
+.section-header {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+.section-header-rule {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+.section-header-line {
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
+  transform-origin: left;
+}
+[dir="rtl"] .section-header-line {
+  transform-origin: right;
+}
+.section-header-body {
+  display: grid;
+  gap: 1.5rem;
+  align-items: end;
+}
+@media (min-width: 1024px) {
+  .section-header-body {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    gap: 4rem;
+  }
+}
+.section-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2.5rem, 6.2vw, 5.25rem);
+  line-height: 0.98;
+  letter-spacing: calc(-0.035em * var(--tracking-scale));
+  color: var(--color-text);
+}
+[dir="rtl"] .section-title {
+  line-height: 1.25;
+}
+.section-title-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+[dir="rtl"] .section-title-mask {
+  padding-bottom: 0.3em;
+  margin-bottom: -0.3em;
+}
+.section-header-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 26rem;
+  color: var(--color-muted);
+  font-size: 0.975rem;
+  line-height: 1.65;
+}
+
 /* ── Project walk ──────────────────────────────────────── */
 /* The walk is a night scene in both themes (like a cinema in a bright
    building), so the stage pins the dark tokens for everything inside it. */
