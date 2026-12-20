@@ -1,13 +1,27 @@
 import { useState, useEffect, useRef } from "react";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
 import { useTranslation } from "react-i18next";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useUIStore } from "../stores/uiStore";
 import { FaSun, FaMoon } from "react-icons/fa";
 import { EASE_OUT } from "../motion/tokens";
 
 const SECTIONS = ["AboutMe", "Skills", "experience", "projects", "contact"] as const;
 type SectionId = (typeof SECTIONS)[number];
+
+/**
+ * On the homepage a plain hash link is enough (Lenis glides to it). Off it, a
+ * router Link keeps the SPA alive instead of reloading the whole site, and
+ * HolderElement scrolls to the hash once the homepage has rendered. Declared
+ * at module level so its identity is stable across renders.
+ */
+function SectionLink({
+  id,
+  onHome,
+  ...rest
+}: { id: SectionId; onHome: boolean } & React.AnchorHTMLAttributes<HTMLAnchorElement>) {
+  return onHome ? <a href={`#${id}`} {...rest} /> : <Link to={{ pathname: "/", hash: id }} {...rest} />;
+}
 
 const PILL_SPRING = { type: "spring", duration: 0.7, bounce: 0.14 } as const;
 
@@ -39,6 +53,7 @@ export default function NavBar() {
   const lang = useUIStore((s) => s.lang);
   const setLang = useUIStore((s) => s.setLang);
   const menuRef = useRef<HTMLElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
   const { pathname } = useLocation();
   const onHome = pathname === "/";
   const active = useActiveSection(onHome);
@@ -59,7 +74,11 @@ export default function NavBar() {
     const handler = (e: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) setOpenNav(false);
     };
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpenNav(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpenNav(false);
+      toggleRef.current?.focus();
+    };
     document.addEventListener("mousedown", handler);
     document.addEventListener("keydown", onKey);
     return () => {
@@ -75,8 +94,6 @@ export default function NavBar() {
     projects: t("nav.projects"),
     contact: t("nav.contact"),
   };
-  // Off the homepage the sections live on "/", so the hash needs the path.
-  const hrefFor = (id: SectionId) => (onHome ? `#${id}` : `/#${id}`);
 
   const handleLangToggle = () => {
     const next = lang === "en" ? "ar" : "en";
@@ -89,7 +106,7 @@ export default function NavBar() {
     <header className="fixed inset-x-0 top-0 z-40 flex justify-center px-3 pointer-events-none">
       <motion.nav
         ref={menuRef}
-        aria-label="Primary"
+        aria-label={t("nav.primary")}
         className={`nav-shell pointer-events-auto relative w-full ${compact ? "is-compact" : ""}`}
         initial={{ opacity: 0, y: -16 }}
         animate={{
@@ -107,14 +124,14 @@ export default function NavBar() {
             transitionTimingFunction: "var(--ease-out)",
           }}
         >
-          <a href={onHome ? "#AboutMe" : "/"} className="flex items-center flex-shrink-0" aria-label="Home">
+          <SectionLink onHome={onHome} id="AboutMe" className="flex items-center flex-shrink-0" aria-label={t("nav.home")}>
             <img
               src="/DMA.png"
               alt=""
               className="logo-themable object-contain transition-all duration-500"
               style={{ width: compact ? 34 : 48, height: compact ? 34 : 48 }}
             />
-          </a>
+          </SectionLink>
 
           <ul className="hidden lg:flex items-center gap-1">
             {SECTIONS.map((id) => {
@@ -129,14 +146,15 @@ export default function NavBar() {
                       transition={PILL_SPRING}
                     />
                   )}
-                  <a
-                    href={hrefFor(id)}
-                    aria-current={isActive ? "true" : undefined}
+                  <SectionLink
+                    onHome={onHome}
+                    id={id}
+                    aria-current={isActive ? "location" : undefined}
                     className="nav-pill-link relative block px-4 py-2 text-sm font-medium"
                     data-active={isActive || undefined}
                   >
                     {labels[id]}
-                  </a>
+                  </SectionLink>
                 </li>
               );
             })}
@@ -145,7 +163,7 @@ export default function NavBar() {
           <div className="flex items-center gap-1.5">
             <button
               onClick={toggleTheme}
-              aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+              aria-label={theme === "dark" ? t("nav.themeToLight") : t("nav.themeToDark")}
               className="nav-icon-btn w-9 h-9 flex items-center justify-center rounded-full"
             >
               <AnimatePresence mode="wait" initial={false}>
@@ -171,10 +189,12 @@ export default function NavBar() {
             </button>
 
             <button
+              ref={toggleRef}
               className="nav-icon-btn lg:hidden flex items-center justify-center w-9 h-9 rounded-full"
               onClick={() => setOpenNav((v) => !v)}
-              aria-label="Toggle menu"
+              aria-label={t("nav.menu")}
               aria-expanded={openNav}
+              aria-controls="mobile-nav"
             >
               <motion.div animate={openNav ? "open" : "closed"} className="w-4 h-3 flex flex-col justify-between">
                 <motion.span
@@ -203,6 +223,7 @@ export default function NavBar() {
         <AnimatePresence>
           {openNav && (
             <motion.div
+              id="mobile-nav"
               className="nav-sheet lg:hidden absolute inset-x-0 top-full mt-2 rounded-3xl p-2"
               initial={{ opacity: 0, y: -8, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -217,17 +238,19 @@ export default function NavBar() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.04 * i, duration: 0.3, ease: EASE_OUT }}
                   >
-                    <a
-                      href={hrefFor(id)}
+                    <SectionLink
+                      onHome={onHome}
+                      id={id}
                       className="nav-sheet-link flex items-center justify-between px-4 py-3.5 rounded-2xl text-base font-medium"
                       data-active={(onHome && active === id) || undefined}
+                      aria-current={onHome && active === id ? "location" : undefined}
                       onClick={() => setOpenNav(false)}
                     >
                       {labels[id]}
                       <span className="text-xs" style={{ fontFamily: "var(--font-mono)", color: "var(--color-muted)" }}>
                         0{i + 1}
                       </span>
-                    </a>
+                    </SectionLink>
                   </motion.li>
                 ))}
               </ul>

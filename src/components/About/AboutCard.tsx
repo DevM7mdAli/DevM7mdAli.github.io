@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { FaGithub, FaLinkedin, FaArrowRight } from "react-icons/fa";
 import { MdEmail } from "react-icons/md";
 import { FaSquareXTwitter } from "react-icons/fa6";
@@ -47,7 +47,9 @@ const LINE_PATH_MOBILE = "M430 40 C392 90 381 160 381 260 L381 640 C381 760 200 
 const COMMITS = [0.2, 0.46, 0.72];
 
 function useIsNarrow() {
-  const query = "(max-width: 639px)";
+  // Any portrait screen (phones, upright tablets): the wide route would be
+  // cropped to its middle by "slice" and run through the copy.
+  const query = "(max-width: 639px), (max-aspect-ratio: 1/1)";
   const [narrow, setNarrow] = useState(() => window.matchMedia(query).matches);
   useEffect(() => {
     const mq = window.matchMedia(query);
@@ -58,30 +60,38 @@ function useIsNarrow() {
   return narrow;
 }
 
-function CommitDot({ path, at, progress }: { path: SVGPathElement | null; at: number; progress: MotionValue<number> }) {
+function CommitDot({ x, y, at, progress }: { x: number; y: number; at: number; progress: MotionValue<number> }) {
   const scale = useTransform(progress, [at - 0.01, at + 0.05], [0, 1]);
   const ring = useTransform(progress, [at, at + 0.12], [0.6, 2.4]);
   const ringOpacity = useTransform(progress, [at, at + 0.04, at + 0.14], [0, 0.55, 0]);
-  if (!path) return null;
-  const p = path.getPointAtLength(path.getTotalLength() * at);
   return (
-    <g transform={`translate(${p.x} ${p.y})`}>
+    <g transform={`translate(${x} ${y})`}>
       <motion.circle r={14} fill="none" stroke="var(--color-signal)" strokeWidth={1} style={{ scale: ring, opacity: ringOpacity }} />
       <motion.circle r={5} fill="var(--color-bg)" stroke="var(--color-signal)" strokeWidth={2} style={{ scale }} />
     </g>
   );
 }
 
+/** Dot positions from a detached path, so they always match the current `d`. */
+function useCommitPoints(d: string) {
+  return useMemo(() => {
+    const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    p.setAttribute("d", d);
+    const len = p.getTotalLength();
+    return COMMITS.map((at) => {
+      const pt = p.getPointAtLength(len * at);
+      return { at, x: pt.x, y: pt.y };
+    });
+  }, [d]);
+}
+
 function CommitLine({ isRtl }: { isRtl: boolean }) {
-  const pathRef = useRef<SVGPathElement>(null);
-  const [path, setPath] = useState<SVGPathElement | null>(null);
   const narrow = useIsNarrow();
   const d = narrow ? LINE_PATH_MOBILE : LINE_PATH;
+  const points = useCommitPoints(d);
   const progress = useMotionValue(0);
   const reduce = useReducedMotion();
 
-  // Re-read the element when the route changes so the dots re-measure.
-  useLayoutEffect(() => setPath(pathRef.current), [d]);
   useEffect(() => {
     if (reduce) {
       progress.set(1);
@@ -117,7 +127,6 @@ function CommitLine({ isRtl }: { isRtl: boolean }) {
         style={{ pathLength: progress }}
       />
       <motion.path
-        ref={pathRef}
         d={d}
         fill="none"
         stroke="var(--color-signal)"
@@ -125,8 +134,8 @@ function CommitLine({ isRtl }: { isRtl: boolean }) {
         strokeLinecap="round"
         style={{ pathLength: progress }}
       />
-      {COMMITS.map((at) => (
-        <CommitDot key={`${d}-${at}`} path={path} at={at} progress={progress} />
+      {points.map((pt) => (
+        <CommitDot key={pt.at} x={pt.x} y={pt.y} at={pt.at} progress={progress} />
       ))}
     </svg>
   );
@@ -195,6 +204,7 @@ export default function AboutCard({
   customAboutAr,
 }: AboutCardProps) {
   const sectionRef = useRef<HTMLElement>(null);
+  const reduceMotion = useReducedMotion();
   const avatarRef = useRef<HTMLSpanElement>(null);
   const avatarInView = useInView(avatarRef);
   const [avatar, setAvatar] = useState(0);
@@ -204,10 +214,10 @@ export default function AboutCard({
 
   // The avatar only cycles while visible, and a click advances it by hand.
   useEffect(() => {
-    if (!avatarInView) return;
+    if (!avatarInView || reduceMotion) return;
     const id = setInterval(() => setAvatar((n) => (n + 1) % AVATARS.length), 3800);
     return () => clearInterval(id);
-  }, [avatarInView]);
+  }, [avatarInView, reduceMotion]);
 
   // Scrolling away: the copy lifts and dims while the line stays put, which
   // gives the hero a sense of depth without a single extra element.
@@ -276,7 +286,7 @@ export default function AboutCard({
                 type="button"
                 onClick={() => setAvatar((n) => (n + 1) % AVATARS.length)}
                 className="hero-avatar"
-                aria-label="Change avatar"
+                aria-label={t("nav.changeAvatar")}
                 tabIndex={-1}
               >
                 <span ref={avatarRef} className="absolute inset-0">

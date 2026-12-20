@@ -3,6 +3,10 @@
 html {
   scroll-behavior: smooth;
 }
+/* Native anchor jumps (reduced motion, no Lenis) clear the fixed nav. */
+section[id] {
+  scroll-margin-top: 5.5rem;
+}
 /* Lenis owns the easing once it mounts; native smooth scroll would fight it. */
 html.lenis {
   scroll-behavior: auto;
@@ -52,6 +56,7 @@ html.lenis {
   --logo-filter: brightness(0);
   --nav-scrolled-bg: rgba(251, 250, 247, 0.78);
   --nav-scrolled-border: rgba(12, 12, 13, 0.08);
+  --nav-sheet-bg: rgba(251, 250, 247, 0.97);
 
   /* The one accent. Darker on paper so it still reads as text (4.5:1). */
   --color-signal: #c13f15;
@@ -75,6 +80,7 @@ html.lenis {
   --logo-filter: none;
   --nav-scrolled-bg: rgba(17, 18, 22, 0.72);
   --nav-scrolled-border: rgba(255, 255, 255, 0.08);
+  --nav-sheet-bg: rgba(17, 18, 22, 0.97);
 
   --color-signal: #ff6b35;
   --color-signal-soft: rgba(255, 107, 53, 0.14);
@@ -113,6 +119,12 @@ body::after {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
+@media (pointer: coarse) {
+  body::after {
+    display: none;
+  }
+}
+
 ::selection {
   background: var(--color-signal);
   color: var(--color-on-signal);
@@ -137,9 +149,6 @@ body::after {
 }
 .bg-app-surface {
   background-color: var(--color-surface);
-}
-.bg-app-surface-2 {
-  background-color: var(--color-surface-2);
 }
 .text-app {
   color: var(--color-text);
@@ -206,24 +215,6 @@ body::after {
 .btn-ghost:hover {
   border-color: var(--color-text);
   background-color: var(--color-glow);
-}
-
-/* ── Cards ─────────────────────────────────────────────── */
-.gradient-card {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-}
-
-/* ── Glassmorphism ─────────────────────────────────────── */
-.glass {
-  background: rgba(20, 20, 20, 0.82);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-html:not(.dark) .glass {
-  background: rgba(255, 255, 255, 0.88);
-  border: 1px solid rgba(0, 0, 0, 0.09);
 }
 
 /* ── Glow ──────────────────────────────────────────────── */
@@ -600,34 +591,6 @@ html:not(.dark) ::-webkit-scrollbar-thumb:hover {
   background: rgba(0, 0, 0, 0.3);
 }
 
-/* ── Nav underline hover ───────────────────────────────── */
-.nav-link {
-  position: relative;
-  font-size: 0.875rem;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  color: var(--color-muted);
-  transition: color 0.2s ease;
-  text-decoration: none;
-}
-.nav-link::after {
-  content: "";
-  position: absolute;
-  bottom: -3px;
-  left: 0;
-  width: 0;
-  height: 1.5px;
-  background: var(--color-primary);
-  border-radius: 1px;
-  transition: width 0.25s ease;
-}
-.nav-link:hover::after {
-  width: 100%;
-}
-.nav-link:hover {
-  color: var(--color-text);
-}
-
 /* ── Hero ────────────────────────────────────────────── */
 .hero-name {
   font-family: var(--font-display);
@@ -699,6 +662,92 @@ html:not(.dark) .hero-line-glow {
   }
 }
 
+/* ── Project walk ──────────────────────────────────────── */
+/* The walk is a night scene in both themes (like a cinema in a bright
+   building), so the stage pins the dark tokens for everything inside it. */
+.walk-stage {
+  --color-bg: #08090b;
+  --color-surface: #111216;
+  --color-surface-2: #1a1c21;
+  --color-text: #eceae6;
+  --color-muted: #9a9ca3;
+  --color-border: rgba(255, 255, 255, 0.12);
+  --color-signal: #ff6b35;
+  --color-signal-soft: rgba(255, 107, 53, 0.16);
+  --color-on-signal: #0b0b0c;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+.walk-poster {
+  background:
+    radial-gradient(60% 50% at 50% 55%, rgba(255, 107, 53, 0.1), transparent 70%),
+    var(--color-bg);
+}
+.walk-shade {
+  background:
+    linear-gradient(to top, rgba(8, 9, 11, 0.92) 0%, rgba(8, 9, 11, 0.55) 30%, transparent 58%),
+    linear-gradient(to bottom, rgba(8, 9, 11, 0.7) 0%, transparent 22%);
+}
+.walk-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2.6rem, 7vw, 6rem);
+  line-height: 0.95;
+  letter-spacing: calc(-0.035em * var(--tracking-scale));
+  text-wrap: balance;
+}
+[dir="rtl"] .walk-title {
+  line-height: 1.2;
+}
+.walk-icon-btn {
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  background: rgba(8, 9, 11, 0.4);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+.walk-icon-btn:hover {
+  border-color: var(--color-text);
+  background: rgba(255, 255, 255, 0.06);
+}
+.walk-icon-btn:focus-visible,
+.walk-dot:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 3px;
+}
+/* Generous hit area around a small visual dot. */
+.walk-dot {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+}
+.walk-dot > span {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--color-bg);
+  border: 1.5px solid var(--color-muted);
+  transition:
+    transform 0.35s var(--ease-out),
+    border-color 0.25s ease,
+    background-color 0.25s ease;
+}
+.walk-dot:hover > span {
+  border-color: var(--color-text);
+  transform: scale(1.25);
+}
+.walk-dot[data-active] > span {
+  border-color: var(--color-signal);
+  background: var(--color-signal);
+  transform: scale(1.35);
+  box-shadow: 0 0 0 5px var(--color-signal-soft);
+}
+
 /* ── Nav pill ──────────────────────────────────────────── */
 /* Transparent bar at the top of the page; once scrolled it becomes a floating
    glass pill. motion animates the width and offset, CSS animates the skin. */
@@ -748,8 +797,10 @@ html:not(.dark) .nav-shell.is-compact {
   color: var(--color-text);
   border-color: var(--color-text);
 }
+/* Nested inside the blurred pill, so its own backdrop blur has nothing to
+   sample: it has to be near-opaque by itself. */
 .nav-sheet {
-  background: var(--nav-scrolled-bg);
+  background: var(--nav-sheet-bg);
   border: 1px solid var(--nav-scrolled-border);
   backdrop-filter: blur(22px) saturate(1.4);
   -webkit-backdrop-filter: blur(22px) saturate(1.4);
@@ -769,6 +820,12 @@ html:not(.dark) .nav-shell.is-compact {
 
 /* ── Reduced motion ────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-ping {
+    animation: none;
+  }
   .card-press:hover .card-zoom,
   .card-press:hover .card-cue-arrow,
   [dir="rtl"] .card-press:hover .card-cue-arrow {

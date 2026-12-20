@@ -19,9 +19,13 @@ export function useSmoothScroll() {
 
     const lenis = new Lenis({
       lerp: 0.1,
-      // Lenis intercepts in-page anchor clicks so nav links glide too; the
-      // offset clears the fixed nav pill.
-      anchors: { offset: -88 },
+      // Let scrollable children (the contact textarea, overflow panels)
+      // take the wheel instead of the page.
+      allowNestedScroll: true,
+      // Lenis intercepts in-page anchor clicks so nav links glide too. It
+      // honours each section's CSS scroll-margin-top (which clears the fixed
+      // nav), so the offset lives in one place for Lenis and native jumps.
+      anchors: true,
     });
     instance = lenis;
 
@@ -35,7 +39,8 @@ export function useSmoothScroll() {
     return () => {
       cancelAnimationFrame(raf);
       lenis.destroy();
-      instance = null;
+      // A newer mount may already own the singleton; only clear our own.
+      if (instance === lenis) instance = null;
     };
   }, []);
 }

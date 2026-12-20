@@ -1,5 +1,5 @@
 import ProjectGrid from "./ProjectGrid";
-import FeaturedProjectStack from "./FeaturedProjectStack";
+import ProjectWalk from "../walk/ProjectWalk";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
@@ -101,8 +101,9 @@ export default function ProjectCard() {
         </div>
       ) : (
         <>
-          {/* Flagged mainstream projects — sticky stacking scroll showcase */}
-          {hasFeatured && <FeaturedProjectStack projects={featuredProjects} />}
+          {/* Flagged projects: the scroll-driven 3D walk (falls back to the
+              stacked cards for reduced motion or no WebGL). */}
+          {hasFeatured && <ProjectWalk projects={featuredProjects} />}
 
           {/* Remaining / filterable projects archive */}
           {(nonFeaturedProjects.length > 0 || !hasFeatured) && (

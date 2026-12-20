@@ -4,7 +4,13 @@
     "skills": "Skills",
     "experience": "Experience",
     "projects": "Projects",
-    "contact": "Contact"
+    "contact": "Contact",
+    "primary": "Primary",
+    "home": "Home",
+    "menu": "Menu",
+    "themeToLight": "Switch to light theme",
+    "themeToDark": "Switch to dark theme",
+    "changeAvatar": "Change avatar"
   },
   "about": {
     "titleCycle": [

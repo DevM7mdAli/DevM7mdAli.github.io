@@ -1,5 +1,5 @@
 import { motion, type HTMLMotionProps } from "motion/react";
-import { REVEAL_DISTANCE, REVEAL_SPRING, STAGGER } from "./tokens";
+import { REVEAL_DISTANCE, REVEAL_SPRING } from "./tokens";
 
 type RevealTag = "div" | "section" | "header" | "footer" | "li" | "ul" | "p" | "span" | "h2";
 
@@ -35,14 +35,3 @@ export function Reveal({
     />
   );
 }
-
-/** Parent for a staggered group: children use `revealItem` as variants. */
-export const revealGroup = {
-  hidden: {},
-  visible: { transition: { staggerChildren: STAGGER } },
-};
-
-export const revealItem = {
-  hidden: { opacity: 0, y: REVEAL_DISTANCE },
-  visible: { opacity: 1, y: 0, transition: REVEAL_SPRING },
-};

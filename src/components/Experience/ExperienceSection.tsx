@@ -128,10 +128,10 @@ export default function ExperienceSection() {
   const hasMore = visible < experiences.length;
 
   return (
-    <Reveal as="section"
-      id="experience"
-      className="w-full flex flex-col gap-10"
-    >
+    <section id="experience" className="w-full">
+      {/* The anchor stays put; only the content rises in, so nav jumps measure
+          the real position even before the reveal has played. */}
+      <Reveal className="w-full flex flex-col gap-10">
       {/* Header */}
       <div className="text-center flex flex-col gap-3">
         <span className="section-label block">{t("experience.label")}</span>
@@ -254,5 +254,6 @@ export default function ExperienceSection() {
         </div>
       )}
     </Reveal>
+    </section>
   );
 }

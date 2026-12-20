@@ -47,7 +47,9 @@ import ExperienceDetail from "./pages/ExperienceDetail";
 import ProjectIndex from "./pages/ProjectIndex";
 import ProjectDetail from "./pages/ProjectDetail";
 import { useProfile } from "./hooks/useProfile";
-import { useSmoothScroll } from "./hooks/useSmoothScroll";
+import { getLenis, useSmoothScroll } from "./hooks/useSmoothScroll";
+import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
 
 function SectionDivider() {
   return (
@@ -77,9 +79,52 @@ function App() {
   return <RouterProvider router={router} />;
 }
 
+/**
+ * Arriving at "/#section" from another route: jump there (no glide, like a
+ * normal page load) and keep re-pinning while sections above it are still
+ * loading data and growing, so the target doesn't drift away underneath.
+ */
+function useScrollToHash() {
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (!hash) return;
+    const id = decodeURIComponent(hash.slice(1));
+    const pin = () => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const lenis = getLenis();
+      if (lenis) {
+        // Lenis caches the scroll limit; re-measure first or a page that is
+        // still growing clamps the jump short.
+        lenis.resize();
+        lenis.scrollTo(el, { immediate: true, force: true });
+      }
+      else el.scrollIntoView({ block: "start" });
+    };
+    const start = window.setTimeout(pin, 60);
+    const ro = new ResizeObserver(pin);
+    ro.observe(document.body);
+    // The user takes over the moment they scroll themselves.
+    const release = () => ro.disconnect();
+    const stop = window.setTimeout(release, 2500);
+    window.addEventListener("wheel", release, { once: true, passive: true });
+    window.addEventListener("touchstart", release, { once: true, passive: true });
+    window.addEventListener("keydown", release, { once: true });
+    return () => {
+      window.clearTimeout(start);
+      window.clearTimeout(stop);
+      release();
+      window.removeEventListener("wheel", release);
+      window.removeEventListener("touchstart", release);
+      window.removeEventListener("keydown", release);
+    };
+  }, [hash]);
+}
+
 function HolderElement() {
   const profile = useProfile();
   useSmoothScroll();
+  useScrollToHash();
 
   return (
     <div

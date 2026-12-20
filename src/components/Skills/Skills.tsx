@@ -17,10 +17,10 @@ export default function Skills() {
   ];
 
   return (
-    <Reveal as="section"
-      id="Skills"
-      className="w-full flex flex-col gap-12"
-    >
+    <section id="Skills" className="w-full">
+      {/* The anchor stays put; only the content rises in, so nav jumps measure
+          the real position even before the reveal has played. */}
+      <Reveal className="w-full flex flex-col gap-12">
       {/* ── Header ─────────────────────────────────────────── */}
       <div className="flex flex-col gap-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
@@ -98,5 +98,6 @@ export default function Skills() {
       {/* ── 3-row full-bleed infinite carousel ─────────────── */}
       <SkillsCarousel />
     </Reveal>
+    </section>
   );
 }
