@@ -1,3 +1,4 @@
+import Cursor from "./components/Cursor";
 import NavBar from "./components/NavBar";
 import AboutCard from "./components/About/AboutCard";
 import Skills from "./components/Skills/Skills";
@@ -129,6 +130,7 @@ function HolderElement() {
       className="flex flex-col min-h-screen"
       style={{ fontFamily: "var(--font-body)", background: "var(--color-bg)", color: "var(--color-text)" }}
     >
+      <Cursor />
       <NavBar />
 
       <main className="w-full">

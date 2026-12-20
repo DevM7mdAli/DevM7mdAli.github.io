@@ -1,3 +1,4 @@
+import Cursor from "./Cursor";
 import { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -30,6 +31,7 @@ export default function PageShell({ children, backTo, backLabel }: Props) {
         color: "var(--color-text)",
       }}
     >
+      <Cursor />
       <NavBar />
 
       <main className="flex-1 w-full px-6 sm:px-10 lg:px-16 max-w-5xl mx-auto pt-28 pb-24 flex flex-col gap-10">

@@ -517,6 +517,48 @@ html:not(.dark) .hero-line-glow {
   }
 }
 
+/* ── Custom cursor ─────────────────────────────────────── */
+/* Only while <Cursor> is mounted (public pages, fine pointers). Text fields
+   keep the native I-beam, and the custom cursor hides over them. */
+html.has-custom-cursor,
+html.has-custom-cursor * {
+  cursor: none !important;
+}
+html.has-custom-cursor :is(input, textarea, [contenteditable="true"]) {
+  cursor: text !important;
+}
+html.has-custom-cursor :is(input[type="checkbox"], input[type="radio"], input[type="submit"], input[type="button"]) {
+  cursor: none !important;
+}
+.site-cursor {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.site-cursor-arrow,
+.site-cursor-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+/* The arrow's tip sits at (3, 2.6) in its 26px box: shift it onto the hotspot. */
+.site-cursor-arrow {
+  margin: -2.6px 0 0 -3px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.28));
+}
+/* 14px dot, centred 3px up-left of the tip at rest so it just kisses it. */
+.site-cursor-dot {
+  width: 14px;
+  height: 14px;
+  margin: -10px 0 0 -10px;
+  border-radius: 999px;
+  background: var(--color-text);
+  box-shadow: 0 0 0 1.5px var(--color-bg);
+}
+
 /* ── Section header (shared) ────────────────────────────── */
 .section-header {
   display: flex;
