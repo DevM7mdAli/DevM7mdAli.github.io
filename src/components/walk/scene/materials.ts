@@ -25,8 +25,8 @@ export type FogUniforms = {
   uFogColor: { value: THREE.Color };
   uFogDensity: { value: number };
   uCalm: { value: number };
-  uCalmCenter: { value: THREE.Vector2 };
-  uCalmSize: { value: THREE.Vector2 };
+  /** Copy box in viewport fractions, GL orientation: (minX, minY, maxX, maxY), y up. */
+  uCalmRect: { value: THREE.Vector4 };
   uViewport: { value: THREE.Vector2 };
 };
 
@@ -35,8 +35,7 @@ export function createFogUniforms(): FogUniforms {
     uFogColor: { value: VOID.clone() },
     uFogDensity: { value: FOG_DENSITY },
     uCalm: { value: 0 },
-    uCalmCenter: { value: new THREE.Vector2(0.27, 0.22) },
-    uCalmSize: { value: new THREE.Vector2(0.33, 0.3) },
+    uCalmRect: { value: new THREE.Vector4(0.1, 0.1, 0.5, 0.42) },
     uViewport: { value: new THREE.Vector2(1, 1) },
   };
 }
@@ -44,13 +43,17 @@ export function createFogUniforms(): FogUniforms {
 // Fragment-only (uses gl_FragCoord).
 const CALM_GLSL = /* glsl */ `
   uniform float uCalm;
-  uniform vec2 uCalmCenter;
-  uniform vec2 uCalmSize;
+  uniform vec4 uCalmRect;
   uniform vec2 uViewport;
   float calmFactor() {
-    vec2 q = (gl_FragCoord.xy / uViewport - uCalmCenter) / uCalmSize;
-    float inside = 1.0 - smoothstep(0.5, 1.0, length(q));
-    return 1.0 - uCalm * 0.97 * inside;
+    vec2 q = gl_FragCoord.xy / uViewport;
+    vec2 c = (uCalmRect.xy + uCalmRect.zw) * 0.5;
+    vec2 d = abs(q - c) - (uCalmRect.zw - uCalmRect.xy) * 0.5;
+    // Distance outside the box in viewport-height units (isotropic feather).
+    d.x *= uViewport.x / uViewport.y;
+    float dist = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);
+    float inside = 1.0 - smoothstep(0.0, 0.1, dist);
+    return 1.0 - uCalm * inside;
   }
 `;
 
@@ -443,6 +446,7 @@ export function createFloorMaterial(fog: FogUniforms, mirror: number) {
     `,
     fragmentShader: /* glsl */ `
       ${FOG_GLSL}
+      ${CALM_GLSL}
       ${PATH_X_GLSL}
       #define MAX_POOLS ${MAX_POOLS}
       uniform float uMirror;
@@ -463,8 +467,9 @@ export function createFloorMaterial(fog: FogUniforms, mirror: number) {
         float s = -xz.y / ${STATION_GAP.toFixed(1)};
         float dx = xz.x - pathX(s, uMirror);
         vec3 ember = vec3(1.0, 0.147, 0.035);
-        col += ember * exp(-dx * dx * 0.9) * 0.035;
-        col += ember * grid * exp(-dx * dx * 0.08) * 0.04;
+        float calm = calmFactor();
+        col += ember * exp(-dx * dx * 0.9) * 0.035 * calm;
+        col += ember * grid * exp(-dx * dx * 0.08) * 0.04 * calm;
 
         for (int i = 0; i < MAX_POOLS; i++) {
           if (i >= uPoolCount) break;

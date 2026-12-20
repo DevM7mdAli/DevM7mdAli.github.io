@@ -23,7 +23,8 @@ import { lazy, Suspense } from "react";
 const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
 const AdminLogin = lazy(() => import("./pages/admin/AdminLogin"));
 
-function AdminChunk({ children }: { children: React.ReactNode }) {
+/** Suspense boundary for every lazily loaded route (sub-pages and admin). */
+function RouteChunk({ children }: { children: React.ReactNode }) {
   return (
     <Suspense
       fallback={
@@ -42,10 +43,12 @@ function AdminChunk({ children }: { children: React.ReactNode }) {
     </Suspense>
   );
 }
-import ExperienceIndex from "./pages/ExperienceIndex";
-import ExperienceDetail from "./pages/ExperienceDetail";
-import ProjectIndex from "./pages/ProjectIndex";
-import ProjectDetail from "./pages/ProjectDetail";
+// Sub-pages are split out too: a first visit lands on the homepage, so the
+// index/detail screens are fetched only when one is actually opened.
+const ExperienceIndex = lazy(() => import("./pages/ExperienceIndex"));
+const ExperienceDetail = lazy(() => import("./pages/ExperienceDetail"));
+const ProjectIndex = lazy(() => import("./pages/ProjectIndex"));
+const ProjectDetail = lazy(() => import("./pages/ProjectDetail"));
 import { useProfile } from "./hooks/useProfile";
 import { getLenis, useSmoothScroll } from "./hooks/useSmoothScroll";
 import { useEffect } from "react";
@@ -60,12 +63,12 @@ const router = createBrowserRouter(
   createRoutesFromElements(
     <Route errorElement={<Error404 />}>
       <Route index element={<HolderElement />} />
-      <Route path="experience" element={<ExperienceIndex />} />
-      <Route path="experience/:slug" element={<ExperienceDetail />} />
-      <Route path="projects" element={<ProjectIndex />} />
-      <Route path="projects/:slug" element={<ProjectDetail />} />
-      <Route path="manage" element={<AdminChunk><AdminDashboard /></AdminChunk>} />
-      <Route path="manage/login" element={<AdminChunk><AdminLogin /></AdminChunk>} />
+      <Route path="experience" element={<RouteChunk><ExperienceIndex /></RouteChunk>} />
+      <Route path="experience/:slug" element={<RouteChunk><ExperienceDetail /></RouteChunk>} />
+      <Route path="projects" element={<RouteChunk><ProjectIndex /></RouteChunk>} />
+      <Route path="projects/:slug" element={<RouteChunk><ProjectDetail /></RouteChunk>} />
+      <Route path="manage" element={<RouteChunk><AdminDashboard /></RouteChunk>} />
+      <Route path="manage/login" element={<RouteChunk><AdminLogin /></RouteChunk>} />
     </Route>,
   ),
 );

@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { motion } from "motion/react";
 import { EASE_OUT } from "../motion/tokens";
 
@@ -26,12 +27,15 @@ function Words({ text, muted }: { text: string; muted?: boolean }) {
   return (
     <span className="block" style={muted ? { color: "var(--color-muted)" } : undefined}>
       {text.split(" ").map((w, i) => (
-        <span key={i} className="section-title-mask">
-          <motion.span className="inline-block" variants={word}>
-            {w}
-          </motion.span>
-          {/* Real space between masks so the line still wraps and reads. */}{" "}
-        </span>
+        <Fragment key={i}>
+          <span className="section-title-mask">
+            <motion.span className="inline-block" variants={word}>
+              {w}
+            </motion.span>
+          </span>
+          {/* The space must sit between the masks: a trailing space inside an
+              inline-block is collapsed away and the words run together. */}{" "}
+        </Fragment>
       ))}
     </span>
   );

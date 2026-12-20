@@ -1,131 +1,115 @@
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+  useVelocity,
+  type MotionValue,
+} from "motion/react";
 import type { Skill } from "../../lib/supabase";
-import { useSkillRows, type LabelledSkillRow } from "../../hooks/useSkills";
+import type { LabelledSkillRow } from "../../hooks/useSkills";
 import SkillIcon from "./SkillIcon";
 
-function Badge({ skill }: { skill: Skill }) {
+// The icon reads its colour from --skill-tone, which the chip resolves to a
+// quiet neutral at rest and to the stored brand colour (--brand) on hover. The
+// rows stay calm as a whole and each tool still gets its colour on approach.
+const TONE = "var(--skill-tone)";
+
+function Chip({ skill, repeat }: { skill: Skill; repeat: boolean }) {
   return (
     <div
-      style={{
-        width: "112px",
-        height: "112px",
-        flexShrink: 0,
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        gap: "10px",
-        background: "var(--color-surface)",
-        border: "1px solid var(--color-border)",
-        borderRadius: "12px",
-        transition: "border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease",
-        cursor: "default",
-      }}
-      onMouseEnter={(e) => {
-        const el = e.currentTarget as HTMLElement;
-        el.style.borderColor = "var(--color-primary)";
-        el.style.transform = "translateY(-4px)";
-        el.style.boxShadow = "0 8px 24px var(--color-glow)";
-      }}
-      onMouseLeave={(e) => {
-        const el = e.currentTarget as HTMLElement;
-        el.style.borderColor = "var(--color-border)";
-        el.style.transform = "translateY(0)";
-        el.style.boxShadow = "none";
-      }}
+      className="skill-chip"
+      data-repeat={repeat || undefined}
+      style={{ ["--brand" as string]: skill.color }}
     >
-      <SkillIcon skill={skill} size={42} />
-      <span
-        style={{
-          fontFamily: "var(--font-body)",
-          fontSize: "0.68rem",
-          fontWeight: 500,
-          color: "var(--color-muted)",
-          textAlign: "center",
-          letterSpacing: "0.02em",
-          maxWidth: "96px",
-          whiteSpace: "nowrap",
-          overflow: "hidden",
-          textOverflow: "ellipsis",
-        }}
-      >
-        {skill.name}
-      </span>
+      <SkillIcon skill={{ ...skill, color: TONE }} size={20} />
+      <span className="skill-chip-name">{skill.name}</span>
     </div>
   );
 }
 
-function CarouselRow({ row }: { row: LabelledSkillRow }) {
-  // ── Repetition count ──────────────────────────────────────────────────────
-  // The animation scrolls exactly ONE set-width per cycle: from translateX(0)
-  // to translateX(-100%/reps). For the loop to be seamless and gap-free the
-  // total track must be wider than the viewport at every point in the cycle.
-  //
-  // Required: reps × setWidth  ≥  2 × viewportWidth
-  //   → reps ≥ ⌈2 × viewportWidth / setWidth⌉
-  //
-  // We target 2560 px (ultrawide) as the worst-case viewport, add 1 extra rep
-  // as a safety buffer, and enforce a minimum of 3 so the loop is visible even
-  // on tiny screens. This means a few more DOM nodes than the old "doubled"
-  // approach but badge elements are negligible in cost.
-  const BADGE_W = 128; // 112 px card + 16 px gap
-  const TARGET_W = 2 * 2560; // fill even an ultrawide at 2×
-  const setWidth = Math.max(1, row.skills.length * BADGE_W);
+// ── Repetition count ──────────────────────────────────────────────────────
+// The track scrolls exactly ONE set per cycle, from translateX(0) to
+// translateX(-100%/reps). For the loop to stay gap-free the track must be wider
+// than twice the widest viewport we care about (2560 px), at every point in
+// the cycle. Chip widths vary with the name, so the set width is estimated from
+// a deliberately low per-character figure: underestimating only adds a rep.
+const TARGET_W = 2 * 2560;
+const chipEstimate = (s: Skill) => 76 + s.name.length * 7;
+
+function MarqueeRow({ row, index, skew }: { row: LabelledSkillRow; index: number; skew?: MotionValue<number> }) {
+  const setWidth = Math.max(1, row.skills.reduce((w, s) => w + chipEstimate(s), 0));
   const reps = Math.max(3, Math.ceil(TARGET_W / setWidth) + 1);
-
-  // Flatten N repetitions
   const items = Array.from({ length: reps }, () => row.skills).flat();
-
-  // The keyframe end-point is exactly one set-width so the seam is invisible.
-  // Passed as a CSS custom property so the single @keyframes definition works
-  // for every row regardless of its repetition count.
   const scrollEnd = `${-(100 / reps).toFixed(6)}%`;
 
-  // Right-direction rows use the scaleX(-1) mirror trick: the shell is flipped
-  // so the scrollLeft animation produces a rightward visual scroll without the
-  // gap bug (translateX(-50%) fails when setWidth < viewportWidth).
-  // Each badge child is counter-mirrored so its content stays readable.
+  // Right-moving rows mirror the whole shell and counter-mirror each chip, so
+  // every row runs the same reliable keyframe from translateX(0).
   const isRight = row.group.direction !== "left";
-  const shellClass = isRight
-    ? "carousel-shell carousel-shell-r"
-    : "carousel-shell";
+  const labelId = `skills-row-${row.group.slug}`;
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="px-8 lg:px-16">
-        <span className="section-label">{row.label}</span>
+    <div className="flex flex-col gap-4">
+      <div className="skills-row-head">
+        <span className="section-label" id={labelId}>
+          <span className="skills-row-index" aria-hidden>
+            {String(index + 1).padStart(2, "0")}
+          </span>
+          {row.label}
+        </span>
       </div>
-      {/* dir="ltr" forces physical LTR layout so the animation works in RTL locales */}
-      <div className={shellClass} dir="ltr">
-        <div className="carousel-wrap">
+
+      {/* The animated track is decoration: it repeats each tool several times
+          over. Assistive tech gets the plain list instead, once. */}
+      <ul className="sr-only" aria-labelledby={labelId}>
+        {row.skills.map((s) => (
+          <li key={s.id}>{s.name}</li>
+        ))}
+      </ul>
+
+      {/* dir="ltr" keeps the physical layout the keyframe assumes in Arabic. */}
+      <div className={isRight ? "skills-marquee is-reversed" : "skills-marquee"} dir="ltr" aria-hidden>
+        <motion.div className="skills-marquee-wrap" style={skew ? { skewX: skew } : undefined}>
           <div
-            className="carousel-track"
+            className="skills-marquee-track"
             style={
               {
                 animationDuration: `${row.group.speed_s}s`,
-                gap: "1rem",
                 "--scroll-end": scrollEnd,
               } as React.CSSProperties
             }
           >
             {items.map((s, i) => (
-              <Badge key={`${s.id}-${i}`} skill={s} />
+              <Chip key={`${s.id}-${i}`} skill={s} repeat={i >= row.skills.length} />
             ))}
           </div>
-        </div>
+        </motion.div>
       </div>
     </div>
   );
 }
 
-export default function SkillsCarousel() {
-  // Same rows the stats strip counts — label resolution lives in one place so
-  // the two can't disagree about what a row is called.
-  const rows = useSkillRows();
+/**
+ * A slight lean in the direction of travel while the page is scrolled fast.
+ * One scroll subscription for all rows, springs back to upright at rest, and
+ * is clamped to a few degrees so it reads as momentum rather than a wobble.
+ */
+function useScrollSkew() {
+  const { scrollY } = useScroll();
+  const velocity = useVelocity(scrollY);
+  const smooth = useSpring(velocity, { damping: 50, stiffness: 400 });
+  return useTransform(smooth, [-2500, 0, 2500], [-2.5, 0, 2.5]);
+}
+
+export default function SkillsCarousel({ rows }: { rows: LabelledSkillRow[] }) {
+  const skew = useScrollSkew();
+  const reduce = useReducedMotion();
 
   return (
-    <div className="full-bleed flex flex-col gap-6 py-6 select-none">
-      {rows.map((row) => (
-        <CarouselRow key={row.group.slug} row={row} />
+    <div className="full-bleed flex flex-col gap-10 select-none">
+      {rows.map((row, i) => (
+        <MarqueeRow key={row.group.slug} row={row} index={i} skew={reduce ? undefined : skew} />
       ))}
     </div>
   );

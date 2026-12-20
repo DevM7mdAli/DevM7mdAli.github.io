@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import {
   AnimatePresence,
   motion,
+  useMotionValue,
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
@@ -21,7 +22,7 @@ import {
   stationAt,
   type StationState,
 } from "./timeline";
-import type { WalkStation } from "./types";
+import type { ViewportRect, WalkStation } from "./types";
 
 // three.js and the scene ship in their own chunk, fetched only when the
 // section gets close. Visitors who never scroll this far never pay for it.
@@ -137,6 +138,45 @@ function Walk({ projects }: Props) {
 
   const active = station.index >= 0 ? projects[station.index] : null;
 
+  // Every station's copy is also rendered once, invisibly, in the exact spot
+  // the real copy will occupy. Measuring those ghosts gives the scene each
+  // station's text box before it animates in, so the camera can frame the
+  // screen above it (and fade the line behind it) without shifting later.
+  const stageRef = useRef<HTMLDivElement>(null);
+  const ghostRefs = useRef<(HTMLElement | null)[]>([]);
+  const copyRects = useMotionValue<(ViewportRect | null)[]>([]);
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const measure = () => {
+      const s = stage.getBoundingClientRect();
+      if (!s.width || !s.height) return;
+      copyRects.set(
+        projects.map((_, i) => {
+          const el = ghostRefs.current[i];
+          if (!el) return null;
+          const r = el.getBoundingClientRect();
+          return {
+            left: (r.left - s.left) / s.width,
+            right: (r.right - s.left) / s.width,
+            top: (r.top - s.top) / s.height,
+            bottom: (r.bottom - s.top) / s.height,
+          };
+        }),
+      );
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(stage);
+    for (const el of ghostRefs.current) if (el) ro.observe(el);
+    let live = true;
+    document.fonts?.ready.then(() => live && measure());
+    return () => {
+      live = false;
+      ro.disconnect();
+    };
+  }, [projects, copyRects, isRtl]);
+
   return (
     <section
       ref={sectionRef}
@@ -144,7 +184,7 @@ function Walk({ projects }: Props) {
       style={{ height: `${sectionHeightVh(n, compact)}vh` }}
       aria-label={t("projects.featuredLabel")}
     >
-      <div className="walk-stage sticky top-0 h-[100svh] w-full overflow-hidden">
+      <div ref={stageRef} className="walk-stage sticky top-0 h-[100svh] w-full overflow-hidden">
         {/* Poster: what you see until the first frame lands. */}
         <div className="absolute inset-0 walk-poster" />
 
@@ -164,6 +204,7 @@ function Walk({ projects }: Props) {
                 isRtl={isRtl}
                 lowPower={lowPower}
                 onReady={handleReady}
+                copyRects={copyRects}
               />
             </Suspense>
           </motion.div>
@@ -181,7 +222,21 @@ function Walk({ projects }: Props) {
           </motion.div>
 
           <div className="flex flex-col gap-8">
-            <div className="min-h-[15rem] sm:min-h-[17rem] flex items-end">
+            <div className="relative min-h-[15rem] sm:min-h-[17rem] flex items-end">
+              {/* Measuring ghosts: invisible (not focusable, not announced). */}
+              <div className="absolute inset-0 invisible pointer-events-none" aria-hidden>
+                {projects.map((p, i) => (
+                  <article
+                    key={p.id}
+                    ref={(el) => {
+                      ghostRefs.current[i] = el;
+                    }}
+                    className="absolute bottom-0 start-0 flex flex-col gap-4 max-w-xl"
+                  >
+                    <CopyBlock project={p} index={i} n={n} Line={PlainLine} />
+                  </article>
+                ))}
+              </div>
               <AnimatePresence mode="wait">
                 {active && showCopy && (
                   <motion.article
@@ -196,62 +251,7 @@ function Walk({ projects }: Props) {
                       exit: { opacity: 0, y: -12, transition: { duration: 0.25, ease: EASE_OUT } },
                     }}
                   >
-                    <CopyLine>
-                      <span className="section-label" style={{ color: "var(--color-signal)" }}>
-                        {pad(station.index + 1)} / {pad(n)}
-                        {active.associated_work && (
-                          <span style={{ color: "var(--color-muted)" }}>
-                            {"  ·  "}
-                            {active.associated_work.company_name}
-                          </span>
-                        )}
-                      </span>
-                    </CopyLine>
-                    <CopyLine>
-                      <h3 className="walk-title">{active.title}</h3>
-                    </CopyLine>
-                    {active.description && (
-                      <CopyLine>
-                        <p className="text-sm sm:text-base leading-relaxed line-clamp-2" style={{ color: "var(--color-muted)" }}>
-                          {active.description}
-                        </p>
-                      </CopyLine>
-                    )}
-                    <CopyLine>
-                      <div className="flex flex-wrap items-center gap-2 pt-1">
-                        <Link
-                          to={`/projects/${active.slug}`}
-                          className="btn-signal group inline-flex items-center gap-2 h-11 ps-5 pe-4 rounded-full text-sm font-semibold"
-                        >
-                          {t("projects.viewDetails")}
-                          <span className="flex rtl:-scale-x-100">
-                            <FaArrowRight size={11} className="transition-transform duration-300 group-hover:translate-x-1" />
-                          </span>
-                        </Link>
-                        {active.live_url && (
-                          <a
-                            href={active.live_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label={t("projects.openLive", { title: active.title })}
-                            className="walk-icon-btn w-11 h-11 rounded-full flex items-center justify-center"
-                          >
-                            <FaExternalLinkAlt size={13} />
-                          </a>
-                        )}
-                        {active.github_url && (
-                          <a
-                            href={active.github_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label={t("projects.openRepo", { title: active.title })}
-                            className="walk-icon-btn w-11 h-11 rounded-full flex items-center justify-center"
-                          >
-                            <FaGithub size={15} />
-                          </a>
-                        )}
-                      </div>
-                    </CopyLine>
+                    <CopyBlock project={active} index={station.index} n={n} Line={CopyLine} />
                   </motion.article>
                 )}
               </AnimatePresence>
@@ -300,5 +300,82 @@ function CopyLine({ children }: { children: React.ReactNode }) {
     >
       {children}
     </motion.div>
+  );
+}
+
+function PlainLine({ children }: { children: React.ReactNode }) {
+  return <div>{children}</div>;
+}
+
+type CopyBlockProps = {
+  project: Project;
+  index: number;
+  n: number;
+  /** Wraps each line: animated for the real copy, plain for the ghosts. */
+  Line: (props: { children: React.ReactNode }) => React.ReactElement;
+};
+
+/** A station's copy: label, title, description and links. */
+function CopyBlock({ project, index, n, Line }: CopyBlockProps) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <Line>
+        <span className="section-label" style={{ color: "var(--color-signal)" }}>
+          {pad(index + 1)} / {pad(n)}
+          {project.associated_work && (
+            <span style={{ color: "var(--color-muted)" }}>
+              {"  ·  "}
+              {project.associated_work.company_name}
+            </span>
+          )}
+        </span>
+      </Line>
+      <Line>
+        <h3 className="walk-title">{project.title}</h3>
+      </Line>
+      {project.description && (
+        <Line>
+          <p className="text-sm sm:text-base leading-relaxed line-clamp-2" style={{ color: "var(--color-muted)" }}>
+            {project.description}
+          </p>
+        </Line>
+      )}
+      <Line>
+        <div className="flex flex-wrap items-center gap-2 pt-1">
+          <Link
+            to={`/projects/${project.slug}`}
+            className="btn-signal group inline-flex items-center gap-2 h-11 ps-5 pe-4 rounded-full text-sm font-semibold"
+          >
+            {t("projects.viewDetails")}
+            <span className="flex rtl:-scale-x-100">
+              <FaArrowRight size={11} className="transition-transform duration-300 group-hover:translate-x-1" />
+            </span>
+          </Link>
+          {project.live_url && (
+            <a
+              href={project.live_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={t("projects.openLive", { title: project.title })}
+              className="walk-icon-btn w-11 h-11 rounded-full flex items-center justify-center"
+            >
+              <FaExternalLinkAlt size={13} />
+            </a>
+          )}
+          {project.github_url && (
+            <a
+              href={project.github_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={t("projects.openRepo", { title: project.title })}
+              className="walk-icon-btn w-11 h-11 rounded-full flex items-center justify-center"
+            >
+              <FaGithub size={15} />
+            </a>
+          )}
+        </div>
+      </Line>
+    </>
   );
 }

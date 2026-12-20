@@ -36,6 +36,7 @@
     "stat": {
       "curiosity": "Curiosity"
     },
+    "statsLabel": "Toolkit in numbers",
     "row": {
       "languages": "Languages & Markup",
       "frameworks": "Frameworks & Mobile",
@@ -69,7 +70,11 @@
     "openLive": "Open {{title}} live site (new tab)",
     "openRepo": "Open {{title}} on GitHub (new tab)",
     "builtWith": "Built with",
-    "moreSkills": "{{count}} more"
+    "moreSkills": "{{count}} more",
+    "archiveLabel": "Archive",
+    "archiveCount": "Total {{count}}",
+    "filterLabel": "Filter projects by category",
+    "loading": "Loading projects"
   },
   "experience": {
     "label": "Career",
@@ -85,27 +90,42 @@
     "viewFullTimeline": "View full timeline",
     "projectsLabel": "What I built",
     "projectsHeading": "Projects at {{company}}",
-    "viewRole": "View role"
+    "viewRole": "View role",
+    "showing": "{{shown}} of {{total}} roles"
   },
   "contact": {
     "label": "Get in Touch",
-    "title": "Contact me",
+    "title": "Let's build",
+    "titleMuted": "something together.",
     "intro": "Got a project in mind? I'd love to hear about it.",
     "directTitle": "Or reach me directly",
     "backSoon": "I'll get back to you soon.",
     "sending": "Sending…",
     "email": "Email address",
     "message": "Your message",
-    "submit": "Send",
+    "submit": "Send message",
     "received": "Got your message, thanks!",
     "placeholder": {
       "email": "your@email.com",
       "message": "Tell me about your project..."
-    }
+    },
+    "emailLabel": "Write to me",
+    "copy": "Copy email",
+    "copied": "Copied",
+    "copiedAnnounce": "Email address copied to clipboard",
+    "copyFailed": "Couldn't copy. Select the address instead.",
+    "formTitle": "Or leave a message",
+    "formError": "Something went wrong. Try again, or email me directly.",
+    "sendAnother": "Send another message"
   },
   "footer": {
     "copyright": "© {{year}} Mohammed Alajmi",
-    "built": "Built with"
+    "built": "Built with",
+    "backToTop": "Back to top",
+    "city": "Al Khobar",
+    "localTime": "local time",
+    "index": "Index",
+    "elsewhere": "Elsewhere"
   },
   "error": {
     "eyebrow": "Error",

@@ -1,103 +1,41 @@
-import { motion } from "motion/react";
-import { Reveal } from "../../motion/Reveal";
 import { useTranslation } from "react-i18next";
+import { Reveal } from "../../motion/Reveal";
+import SectionHeader from "../SectionHeader";
 import SkillsCarousel from "./SkillsCarousel";
+import SkillStats from "./SkillStats";
 import { useSkillRows } from "../../hooks/useSkills";
+import "./skills.css";
 
 export default function Skills() {
   const { t } = useTranslation();
   const rows = useSkillRows();
 
-  // One figure per carousel row, labelled with that row's own name — so each
+  // One figure per carousel row, labelled with that row's own name, so each
   // number is exactly the count of the thing beside it, and adding or renaming
   // a group in /manage flows through here without a code change.
-  const STATS = [
-    ...rows.map((row) => ({ value: String(row.skills.length), label: row.label })),
-    { value: "∞", label: t("skills.stat.curiosity") },
+  const stats = [
+    ...rows.map((row) => ({ key: row.group.slug, value: row.skills.length, label: row.label })),
+    { key: "curiosity", value: null, label: t("skills.stat.curiosity") },
   ];
 
   return (
-    <section id="Skills" className="w-full">
+    <section id="Skills" className="w-full" aria-labelledby="skills-title">
       {/* The anchor stays put; only the content rises in, so nav jumps measure
           the real position even before the reveal has played. */}
-      <Reveal className="w-full flex flex-col gap-12">
-      {/* ── Header ─────────────────────────────────────────── */}
-      <div className="flex flex-col gap-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
-          <div className="flex flex-col gap-3">
-            <span className="section-label">{t("skills.label")}</span>
-            <h2
-              className="text-5xl sm:text-6xl lg:text-7xl font-bold leading-none tracking-tight"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
-              {t("skills.title1")}
-              <br />
-              <span style={{ color: "var(--color-muted)" }}>{t("skills.title2")}</span>
-            </h2>
-          </div>
+      <Reveal className="w-full flex flex-col gap-12 sm:gap-16">
+        <SectionHeader
+          id="skills-title"
+          index="02"
+          label={t("skills.label")}
+          title={t("skills.title1")}
+          titleMuted={t("skills.title2")}
+          subtitle={t("skills.desc")}
+        />
 
-          <motion.p
-            className="text-sm max-w-xs leading-relaxed pb-1"
-            style={{ color: "var(--color-muted)" }}
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            transition={{ delay: 0.3 }}
-            viewport={{ once: true }}
-          >
-            {t("skills.desc")}
-          </motion.p>
-        </div>
+        <SkillStats stats={stats} />
 
-        {/* ── Stats strip ──────────────────────────────────── */}
-        <div
-          style={{
-            borderTop: "1px solid var(--color-border)",
-            borderBottom: "1px solid var(--color-border)",
-          }}
-        >
-          <div
-            className="grid"
-            style={{ gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))" }}
-          >
-            {STATS.map(({ value, label }, i) => (
-              <motion.div
-                key={label}
-                className="flex flex-col gap-1 py-5 px-6"
-                style={{
-                  borderRight:
-                    i < STATS.length - 1
-                      ? "1px solid var(--color-border)"
-                      : "none",
-                }}
-                initial={{ opacity: 0, y: 10 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.08 * i, duration: 0.4 }}
-                viewport={{ once: true }}
-              >
-                <span
-                  className="text-3xl sm:text-4xl font-bold leading-none"
-                  style={{ fontFamily: "var(--font-display)" }}
-                >
-                  {value}
-                </span>
-                <span
-                  className="text-xs tracking-widest uppercase"
-                  style={{
-                    fontFamily: "var(--font-mono)",
-                    color: "var(--color-muted)",
-                  }}
-                >
-                  {label}
-                </span>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* ── 3-row full-bleed infinite carousel ─────────────── */}
-      <SkillsCarousel />
-    </Reveal>
+        <SkillsCarousel rows={rows} />
+      </Reveal>
     </section>
   );
 }

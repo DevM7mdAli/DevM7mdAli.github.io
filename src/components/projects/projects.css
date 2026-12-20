@@ -1,0 +1,406 @@
+/* ── Projects archive ("More projects") ───────────────────────────────────
+   Scoped to this component so the shared index.css stays untouched. Every
+   value comes from the design tokens; the ember signal is the only accent. */
+
+/* Archive heading row: a short commit line runs into the label. */
+.archive-rule {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.archive-rule-line {
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
+}
+.commit-dot {
+  flex-shrink: 0;
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  background: var(--color-bg);
+  border: 2px solid var(--color-signal);
+  box-shadow: 0 0 0 4px var(--color-signal-soft);
+}
+.archive-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.9rem, 3.6vw, 3rem);
+  line-height: 1;
+  letter-spacing: calc(-0.03em * var(--tracking-scale));
+  color: var(--color-text);
+}
+[dir="rtl"] .archive-title {
+  line-height: 1.3;
+}
+
+/* Quiet text link with an arrow that leans forward on hover. */
+.archive-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: calc(0.06em * var(--tracking-scale));
+  text-transform: uppercase;
+  color: var(--color-muted);
+  padding-block: 0.35rem;
+  border-bottom: 1px solid var(--color-border);
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+.archive-link:hover {
+  color: var(--color-text);
+  border-color: var(--color-signal);
+}
+.archive-link:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.archive-link .archive-link-arrow {
+  transition: transform 0.3s var(--ease-out);
+}
+.archive-link:hover .archive-link-arrow {
+  transform: translateX(3px);
+}
+[dir="rtl"] .archive-link .archive-link-arrow {
+  transform: scaleX(-1);
+}
+[dir="rtl"] .archive-link:hover .archive-link-arrow {
+  transform: scaleX(-1) translateX(3px);
+}
+
+/* ── Filter: pill segmented control ─────────────────────── */
+/* The scroller lets a long category list swipe sideways on phones instead of
+   wrapping into a ragged block or pushing the page wider than the screen. */
+.archive-filter-scroller {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  /* Room for the focus ring, which would otherwise be clipped. */
+  padding: 4px;
+  margin: -4px;
+}
+.archive-filter-scroller::-webkit-scrollbar {
+  display: none;
+}
+/* Phones: fade the far edge so a clipped tab reads as "swipe for more". */
+@media (max-width: 719px) {
+  .archive-filter-scroller {
+    -webkit-mask-image: linear-gradient(to right, #000 82%, transparent);
+    mask-image: linear-gradient(to right, #000 82%, transparent);
+  }
+  [dir="rtl"] .archive-filter-scroller {
+    -webkit-mask-image: linear-gradient(to left, #000 82%, transparent);
+    mask-image: linear-gradient(to left, #000 82%, transparent);
+  }
+}
+.archive-filter {
+  display: inline-flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+.archive-filter-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.5rem;
+  padding-inline: 1.1rem;
+  border-radius: 999px;
+  white-space: nowrap;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-muted);
+  transition: color 0.25s ease;
+}
+.archive-filter-btn:hover {
+  color: var(--color-text);
+}
+.archive-filter-btn[aria-pressed="true"] {
+  color: var(--color-bg);
+}
+.archive-filter-btn:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 2px;
+}
+.archive-filter-pill {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--color-text);
+}
+.archive-filter-count {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  opacity: 0.6;
+}
+.archive-filter-btn[aria-pressed="true"] .archive-filter-count {
+  color: var(--color-signal);
+  opacity: 1;
+}
+/* On the light theme the pill is near-black, so the darker paper ember would
+   sink into it; borrow the bright night ember for the count. */
+html:not(.dark) .archive-filter-btn[aria-pressed="true"] .archive-filter-count {
+  color: #ff8a5c;
+}
+
+/* ── Card ───────────────────────────────────────────────── */
+.archive-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  overflow: hidden;
+  transition:
+    transform 0.45s var(--ease-out),
+    border-color 0.3s ease,
+    box-shadow 0.45s var(--ease-out);
+}
+.archive-card:hover {
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--color-signal) 45%, var(--color-border));
+  box-shadow: 0 28px 60px -28px rgba(0, 0, 0, 0.7);
+}
+html:not(.dark) .archive-card:hover {
+  box-shadow: 0 24px 50px -26px rgba(12, 12, 13, 0.28);
+}
+/* The stretched title link is the focus target: ring the whole card. */
+.archive-card.card-press:focus-within {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 3px;
+}
+
+/* Accent edge: an ember hairline draws across the top on hover or focus. */
+.archive-card-edge {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  z-index: 2;
+  height: 2px;
+  background: var(--color-signal);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.6s var(--ease-out);
+  pointer-events: none;
+}
+[dir="rtl"] .archive-card-edge {
+  transform-origin: right;
+}
+.archive-card:hover .archive-card-edge,
+.archive-card:focus-within .archive-card-edge {
+  transform: scaleX(1);
+}
+
+/* Cover: fixed 16:10 box so nothing shifts while the image streams in. */
+.archive-cover {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--color-surface-2);
+  border-bottom: 1px solid var(--color-border);
+}
+.archive-cover-img {
+  transition:
+    transform 0.8s var(--ease-out),
+    opacity 0.4s ease;
+}
+.archive-card:hover .archive-cover-img,
+.archive-card:focus-within .archive-cover-img {
+  transform: scale(1.05);
+}
+/* A soft floor so the badges and the cover read as one surface. */
+.archive-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.18), transparent 45%);
+}
+.archive-cover-loading {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 30%,
+    color-mix(in srgb, var(--color-text) 6%, transparent) 50%,
+    transparent 70%
+  );
+  background-size: 220% 100%;
+  animation: archiveShimmer 1.4s linear infinite;
+}
+@keyframes archiveShimmer {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -120% 0;
+  }
+}
+
+/* Featured badge: glass chip, ember ring. Sits on top of any cover. */
+.archive-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: calc(0.08em * var(--tracking-scale));
+  text-transform: uppercase;
+  color: #f4f2ee;
+  background: rgba(8, 9, 11, 0.66);
+  border: 1px solid rgba(255, 107, 53, 0.45);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.archive-badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #ff6b35;
+}
+
+.archive-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: calc(0.14em * var(--tracking-scale));
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+.archive-card-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.3rem;
+  line-height: 1.2;
+  letter-spacing: calc(-0.015em * var(--tracking-scale));
+  color: var(--color-text);
+}
+[dir="rtl"] .archive-card-title {
+  line-height: 1.45;
+}
+
+.archive-company {
+  color: var(--color-muted);
+  transition: color 0.2s ease;
+}
+.archive-company:hover {
+  color: var(--color-signal);
+}
+.archive-company:focus-visible,
+.archive-icon-btn:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.archive-icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  color: var(--color-muted);
+  border: 1px solid var(--color-border);
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+.archive-icon-btn:hover {
+  color: var(--color-text);
+  border-color: var(--color-text);
+  background: var(--color-surface-2);
+}
+
+.archive-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: calc(0.04em * var(--tracking-scale));
+  color: var(--color-muted);
+  transition: color 0.25s ease;
+}
+.archive-card:hover .archive-cue,
+.archive-card:focus-within .archive-cue {
+  color: var(--color-signal);
+}
+
+/* ── Load more: progress drawn as a commit line ─────────── */
+.archive-progress {
+  position: relative;
+  height: 1px;
+  width: 100%;
+  background: var(--color-border);
+}
+.archive-progress-fill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  background: var(--color-signal);
+  transition: width 0.7s var(--ease-out);
+}
+.archive-progress-head {
+  position: absolute;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  margin-top: -5.5px;
+  margin-inline-start: -5.5px;
+  border-radius: 999px;
+  background: var(--color-bg);
+  border: 2px solid var(--color-signal);
+  box-shadow: 0 0 0 4px var(--color-signal-soft);
+  transition: inset-inline-start 0.7s var(--ease-out);
+}
+.archive-counter {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: calc(0.12em * var(--tracking-scale));
+  text-transform: uppercase;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .archive-card,
+  .archive-card-edge,
+  .archive-cover-img,
+  .archive-progress-fill,
+  .archive-progress-head,
+  .archive-link .archive-link-arrow {
+    transition: none;
+  }
+  .archive-card:hover,
+  .archive-card:hover .archive-cover-img,
+  .archive-card:focus-within .archive-cover-img,
+  .archive-link:hover .archive-link-arrow {
+    transform: none;
+  }
+  [dir="rtl"] .archive-link:hover .archive-link-arrow {
+    transform: scaleX(-1);
+  }
+  .archive-cover-loading {
+    animation: none;
+  }
+}

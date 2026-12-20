@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 type Props = {
   name: string;
   logo_url: string | null;
@@ -6,6 +8,10 @@ type Props = {
 
 /** Company mark, falling back to initials when there's no logo or it 404s. */
 export default function CompanyLogo({ name, logo_url, size = 48 }: Props) {
+  // Tracks the URL that failed rather than a boolean, so a different logo
+  // arriving later (locale switch, admin edit) gets its own attempt.
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+
   const initials = name
     .split(" ")
     .map((w) => w[0])
@@ -20,25 +26,26 @@ export default function CompanyLogo({ name, logo_url, size = 48 }: Props) {
     flexShrink: 0,
   } as const;
 
-  if (logo_url) {
+  if (logo_url && failedUrl !== logo_url) {
     return (
       <img
         src={logo_url}
         alt={name}
+        width={size}
+        height={size}
+        loading="lazy"
+        decoding="async"
         className="object-contain"
         style={{ ...box, background: "var(--color-surface-2)", padding: size / 8 }}
-        onError={(e) => {
-          const img = e.currentTarget as HTMLImageElement;
-          img.style.display = "none";
-          const fallback = img.nextElementSibling as HTMLElement | null;
-          if (fallback) fallback.style.display = "flex";
-        }}
+        onError={() => setFailedUrl(logo_url)}
       />
     );
   }
 
   return (
     <div
+      role="img"
+      aria-label={name}
       className="flex items-center justify-center font-bold"
       style={{
         ...box,

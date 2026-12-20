@@ -1,0 +1,167 @@
+/* ── Footer ───────────────────────────────────────────────────────────────
+   Small print up top, then the name set as large as the screen allows. */
+
+.site-footer {
+  position: relative;
+  overflow: hidden;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+/* The same ember light as the hero, low and behind the wordmark. */
+.site-footer::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -55%;
+  height: 90%;
+  pointer-events: none;
+  background: radial-gradient(50% 50% at 50% 50%, var(--color-signal-soft), transparent 70%);
+}
+
+.footer-heading {
+  margin-bottom: 1rem;
+}
+.footer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding-block: 0.3rem;
+  font-size: 0.9375rem;
+  color: var(--color-muted);
+  transition: color 0.2s ease;
+}
+.footer-link:hover {
+  color: var(--color-text);
+}
+.footer-link:focus-visible,
+.footer-top:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+.footer-link-arrow {
+  opacity: 0;
+  color: var(--color-signal);
+  transform: translate(-3px, 3px);
+  transition:
+    opacity 0.2s ease,
+    transform 0.35s var(--ease-out);
+}
+.footer-link:hover .footer-link-arrow,
+.footer-link:focus-visible .footer-link-arrow {
+  opacity: 1;
+  transform: none;
+}
+[dir="rtl"] .footer-link-arrow {
+  transform: scaleX(-1) translate(-3px, 3px);
+}
+[dir="rtl"] .footer-link:hover .footer-link-arrow,
+[dir="rtl"] .footer-link:focus-visible .footer-link-arrow {
+  transform: scaleX(-1);
+}
+
+/* Back to top: a ringed commit dot with an arrow in it. */
+.footer-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+.footer-top-dot {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  transition:
+    border-color 0.25s ease,
+    background-color 0.25s ease,
+    color 0.25s ease,
+    box-shadow 0.35s var(--ease-out);
+}
+.footer-top:hover .footer-top-dot {
+  border-color: var(--color-signal);
+  color: var(--color-signal);
+  box-shadow: 0 0 0 5px var(--color-signal-soft);
+}
+.footer-top-arrow {
+  transition: transform 0.35s var(--ease-out);
+}
+.footer-top:hover .footer-top-arrow {
+  transform: translateY(-2px);
+}
+
+.footer-clock {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: calc(0.08em * var(--tracking-scale));
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+.footer-clock-colon {
+  animation: footerBlink 2s steps(1, end) infinite;
+}
+@keyframes footerBlink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* The wordmark. Its font size is fitted to the container width in JS; the
+   clamp is only the first paint before that measurement lands. */
+.footer-wordmark {
+  display: inline-block;
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(3rem, 12vw, 13rem);
+  line-height: 0.86;
+  letter-spacing: calc(-0.055em * var(--tracking-scale));
+  color: var(--color-text);
+  user-select: none;
+}
+[dir="rtl"] .footer-wordmark {
+  line-height: 1.05;
+}
+.footer-wordmark-mask {
+  display: block;
+  overflow: hidden;
+}
+/* Room for the "j" descender, which the mask would otherwise shave. Set on
+   the wordmark itself so it scales with the fitted font size. */
+.footer-wordmark {
+  padding-bottom: 0.24em;
+}
+/* Arabic dots and the tail of the ي hang far below the baseline. */
+[dir="rtl"] .footer-wordmark {
+  padding-bottom: 0.36em;
+}
+/* The full stop is a commit dot: an ember ring sitting on the baseline. */
+.footer-wordmark-dot {
+  display: inline-block;
+  width: 0.13em;
+  height: 0.13em;
+  margin-inline-start: 0.05em;
+  border-radius: 999px;
+  border: 0.028em solid var(--color-signal);
+  background: var(--color-bg);
+  vertical-align: baseline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-clock-colon {
+    animation: none;
+  }
+  .footer-link-arrow,
+  .footer-top-arrow,
+  .footer-top-dot {
+    transition: none;
+  }
+  .footer-top:hover .footer-top-arrow {
+    transform: none;
+  }
+}

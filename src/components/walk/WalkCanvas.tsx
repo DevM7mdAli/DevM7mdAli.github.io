@@ -4,7 +4,7 @@ import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
 import type { MotionValue } from "motion/react";
 import * as THREE from "three";
 import { buildKeyframes, pathPositionAt } from "./timeline";
-import type { WalkCanvasProps, WalkStation } from "./types";
+import type { ViewportRect, WalkCanvasProps, WalkStation } from "./types";
 import { VOID, createFogUniforms } from "./scene/materials";
 import { WalkWorld, type SharedUniforms } from "./scene/world";
 import { Dust } from "./scene/dust";
@@ -16,7 +16,15 @@ import { loadStationTextures, type StationTexture } from "./scene/textures";
  * past one floating screen per featured project. Lazy-loaded by
  * ProjectWalk; this module is the only thing that pulls in three.js.
  */
-export default function WalkCanvas({ stations, progress, active, isRtl, lowPower, onReady }: WalkCanvasProps) {
+export default function WalkCanvas({
+  stations,
+  progress,
+  active,
+  isRtl,
+  lowPower,
+  onReady,
+  copyRects,
+}: WalkCanvasProps) {
   // Canvas GL attributes are fixed at creation, so read lowPower once here.
   const [msaa] = useState(() => lowPower);
   return (
@@ -28,7 +36,14 @@ export default function WalkCanvas({ stations, progress, active, isRtl, lowPower
       gl={{ antialias: msaa, alpha: false, stencil: false, powerPreference: "high-performance" }}
       style={{ position: "absolute", inset: 0 }}
     >
-      <Scene stations={stations} progress={progress} isRtl={isRtl} lowPower={lowPower} onReady={onReady} />
+      <Scene
+        stations={stations}
+        progress={progress}
+        isRtl={isRtl}
+        lowPower={lowPower}
+        onReady={onReady}
+        copyRects={copyRects}
+      />
       {!lowPower && (
         <EffectComposer multisampling={4}>
           <Bloom mipmapBlur luminanceThreshold={1} luminanceSmoothing={0.08} intensity={0.85} radius={0.72} />
@@ -45,9 +60,10 @@ type SceneProps = {
   isRtl: boolean;
   lowPower: boolean;
   onReady?: () => void;
+  copyRects?: MotionValue<(ViewportRect | null)[]>;
 };
 
-function Scene({ stations, progress, isRtl, lowPower, onReady }: SceneProps) {
+function Scene({ stations, progress, isRtl, lowPower, onReady, copyRects }: SceneProps) {
   // R3F's types resolve a different @types/three copy than ours, so pin the
   // handles we use to this module's three types.
   const gl = useThree((s) => s.gl) as unknown as THREE.WebGLRenderer;
@@ -161,9 +177,9 @@ function Scene({ stations, progress, isRtl, lowPower, onReady }: SceneProps) {
     const target = pathPositionAt(frames, progress.get());
     // The Canvas `camera` prop above makes a PerspectiveCamera.
     const camera = state.camera as unknown as THREE.PerspectiveCamera;
-    rig.update(camera, w, target, delta, pointer.current);
+    rig.update(camera, w, target, delta, pointer.current, state.size.height, copyRects?.get() ?? null);
     w.update(rig.s);
-    updateCalmZone(shared.fog, camera.aspect, w.mirror, rig.parked);
+    updateCalmZone(shared.fog, rig);
     gl.getDrawingBufferSize(shared.fog.uViewport.value);
     dust?.update(camera, state.gl.getPixelRatio());
   });

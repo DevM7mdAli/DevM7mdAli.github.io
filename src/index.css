@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Reddit+Mono:wght@200..900&family=Vazirmatn:wght@300;400;500;600;700&display=swap");
+/* Web fonts are linked from index.html (preconnect + stylesheet), not @import-ed here. */
 
 html {
   scroll-behavior: smooth;
@@ -260,33 +260,6 @@ html:not(.dark) .hero-grid {
   color: var(--color-muted);
 }
 
-/* ── Skill badge (pill) ────────────────────────────────── */
-.skill-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  padding: 0.55rem 1.1rem;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 100px;
-  white-space: nowrap;
-  font-family: var(--font-body);
-  font-size: 0.82rem;
-  font-weight: 500;
-  color: var(--color-text);
-  transition:
-    border-color 0.22s ease,
-    box-shadow 0.22s ease,
-    background 0.22s ease;
-  cursor: default;
-  user-select: none;
-}
-.skill-badge:hover {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 16px var(--color-glow);
-  background: var(--color-surface-2);
-}
-
 /* ── Skill icons uploaded as SVG ───────────────────────── */
 /* Drawn as a mask, not an <img>: a raw brand SVG is solid black and would be
    invisible on the dark theme, whereas a mask takes its colour from
@@ -299,105 +272,6 @@ html:not(.dark) .hero-grid {
   background-color: var(--brand, var(--color-muted));
   -webkit-mask: var(--icon) center / contain no-repeat;
   mask: var(--icon) center / contain no-repeat;
-}
-
-/* ── Infinite carousel ─────────────────────────────────── */
-
-/* The outer shell:
-   - clips horizontal overflow so the track scrolls seamlessly
-   - does NOT clip vertically: badge hover lifts 4 px upward and its glow
-     must not be cut — .carousel-wrap is overflow-visible with padding-block
-   - uses a mask-image (not a colour overlay) so the edge fade removes pixels
-     entirely — borders and backgrounds of partial cards disappear cleanly */
-.carousel-shell {
-  position: relative;
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(
-    to right,
-    transparent 0px,
-    black 140px,
-    black calc(100% - 140px),
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    to right,
-    transparent 0px,
-    black 140px,
-    black calc(100% - 140px),
-    transparent 100%
-  );
-}
-
-/* Right-scrolling rows use the scaleX(-1) mirror trick:
-   flip the entire shell so the reliable scrollLeft animation produces a
-   rightward visual scroll WITHOUT the gap bug that plagued the old
-   scrollRight approach.
-
-   Root cause of the old bug:
-     scrollRight started at translateX(-50%), which offsets the track by
-     exactly one setWidth. If setWidth < viewportWidth (few skills), the
-     offset puts NOTHING in the left portion of the shell → empty ghost gap.
-     scrollLeft starts at translateX(0) and only needs setWidth ≥ viewportWidth/2,
-     so it works for half the content requirement. Mirroring the shell lets us
-     use scrollLeft for every row while keeping the rightward visual direction.
-
-   Each badge is counter-mirrored so icons and labels remain readable. The
-   mask gradient is symmetric, so it is unaffected by the shell flip. */
-.carousel-shell-r {
-  transform: scaleX(-1);
-}
-.carousel-shell-r .carousel-track > * {
-  transform: scaleX(-1);
-}
-
-/* The actual scrollable row */
-.carousel-wrap {
-  position: relative;
-  overflow: visible;
-  padding-block: 8px; /* breathing room for translateY(-4px) + box-shadow */
-}
-
-.carousel-track {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: 0.75rem;
-  animation: scrollLeft 40s linear infinite;
-  width: max-content;
-}
-.carousel-wrap:hover .carousel-track {
-  animation-play-state: paused;
-}
-
-@keyframes scrollLeft {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    /* --scroll-end is set per-track in the JSX as -(100/reps)%.
-       The fallback -50% matches the legacy doubled (reps=2) layout. */
-    transform: translateX(var(--scroll-end, -50%));
-  }
-}
-
-/* ── Project card ──────────────────────────────────────── */
-.project-card {
-  /* Framer Motion owns `transform` via whileHover — declaring translateY here
-     too made the card lift twice and the two transitions fight. */
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 18px;
-  overflow: hidden;
-  transition:
-    box-shadow 0.3s ease,
-    border-color 0.25s ease;
-}
-.project-card:hover {
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.42);
-  border-color: rgba(255, 255, 255, 0.28);
-}
-html:not(.dark) .project-card:hover {
-  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.11);
-  border-color: rgba(0, 0, 0, 0.28);
 }
 
 /* ── Featured sticky showcase card ─────────────────────── */
@@ -519,25 +393,6 @@ html:not(.dark) .featured-showcase-card {
 }
 [dir="rtl"] .card-press:hover .card-cue-arrow {
   transform: scaleX(-1) translateX(3px);
-}
-
-/* Experience cards get the same press affordance as project cards. */
-.exp-card {
-  transition:
-    border-color 0.25s ease,
-    box-shadow 0.25s ease;
-}
-.exp-card:hover {
-  border-color: var(--color-primary) !important;
-  box-shadow: 0 12px 40px var(--color-glow);
-}
-
-/* Slow zoom on the cover reinforces that the card is one object. */
-.card-zoom {
-  transition: transform 0.5s ease;
-}
-.card-press:hover .card-zoom {
-  transform: scale(1.045);
 }
 
 /* ── Contact form inputs ───────────────────────────────── */
@@ -889,7 +744,6 @@ html:not(.dark) .nav-shell.is-compact {
   .animate-ping {
     animation: none;
   }
-  .card-press:hover .card-zoom,
   .card-press:hover .card-cue-arrow,
   [dir="rtl"] .card-press:hover .card-cue-arrow {
     transform: none;
@@ -897,8 +751,6 @@ html:not(.dark) .nav-shell.is-compact {
   [dir="rtl"] .card-cue-arrow {
     transform: scaleX(-1);
   }
-  .carousel-track,
-  .carousel-track-r,
   .scroll-drip {
     animation: none;
   }

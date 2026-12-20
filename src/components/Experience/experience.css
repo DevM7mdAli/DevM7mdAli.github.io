@@ -1,0 +1,490 @@
+/* ── Experience: commit-line timeline ───────────────────── */
+/* Layout in three tracks on wide screens: dates | the line | the role. On a
+   phone the dates fold into the role and the line runs down the start edge.
+   Every position below derives from these few variables, so the line, the
+   dots and the JS that measures them can never drift apart. */
+.exp-timeline {
+  --pad: 1rem; /* card padding */
+  --when-w: 0px;
+  --rail-w: 1.5rem;
+  --head-h: 2.5rem; /* logo row height: matches the 40px CompanyLogo */
+  --dot: 11px;
+  /* The dot centres on the first line of text in the row. */
+  --dot-y: calc(var(--pad) + 0.625rem);
+  --foot-h: 2.75rem;
+  position: relative;
+}
+@media (min-width: 768px) {
+  .exp-timeline {
+    --pad: 1.5rem;
+    --when-w: 10.5rem;
+    --rail-w: 4.5rem;
+    --dot-y: calc(var(--pad) + var(--head-h) / 2);
+  }
+}
+@media (min-width: 1024px) {
+  .exp-timeline {
+    --when-w: 13rem;
+    --rail-w: 5.5rem;
+  }
+}
+
+/* ── The line ── */
+.exp-rail {
+  position: absolute;
+  z-index: 1;
+  top: var(--dot-y);
+  bottom: calc(var(--foot-h) / 2);
+  inset-inline-start: calc(var(--when-w) + var(--rail-w) / 2);
+  width: 1.5px;
+  margin-inline-start: -0.75px;
+  pointer-events: none;
+}
+.exp-rail-track,
+.exp-rail-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 1px;
+}
+.exp-rail-track {
+  background: var(--color-border);
+}
+html:not(.dark) .exp-rail-track {
+  background: rgba(12, 12, 13, 0.14);
+}
+.exp-rail-fill {
+  background: var(--color-signal);
+  transform-origin: top;
+  box-shadow: 0 0 12px 0.5px var(--color-signal-soft);
+}
+/* A spark at the tip of the stroke, riding the reading line. */
+.exp-rail-tip {
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 999px;
+  background: var(--color-signal);
+  box-shadow:
+    0 0 0 3px var(--color-signal-soft),
+    0 0 22px 6px var(--color-signal-soft);
+}
+
+/* ── Rows ── */
+.exp-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+@media (min-width: 768px) {
+  .exp-list {
+    gap: 0.5rem;
+  }
+}
+
+.exp-row,
+.exp-foot {
+  display: grid;
+  grid-template-columns: var(--rail-w) minmax(0, 1fr);
+  grid-template-areas: "node card";
+}
+@media (min-width: 768px) {
+  .exp-row,
+  .exp-foot {
+    grid-template-columns: var(--when-w) var(--rail-w) minmax(0, 1fr);
+    grid-template-areas: "when node card";
+  }
+}
+
+/* Whole-row link: the stretched title covers the row, so only the keyboard
+   ring needs re-scoping to the card (and only for keyboard focus). */
+.exp-row.card-press:focus-within {
+  outline: none;
+}
+.exp-row:has(.card-stretch:focus-visible) .exp-entry {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 2px;
+}
+
+/* ── Dates column (wide screens) ── */
+.exp-when {
+  display: none;
+}
+@media (min-width: 768px) {
+  .exp-when {
+    grid-area: when;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    padding-top: var(--pad);
+    text-align: end;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: calc(0.04em * var(--tracking-scale));
+    color: var(--color-muted);
+  }
+}
+.exp-when-dates {
+  min-height: var(--head-h);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  column-gap: 0.45rem;
+  margin: 0;
+}
+.exp-when-place {
+  margin: 0.15rem 0 0;
+  opacity: 0.85;
+}
+.exp-when-start {
+  transition: color 0.5s var(--ease-out);
+}
+.exp-row[data-lit] .exp-when-start {
+  color: var(--color-text);
+}
+.exp-when-sep {
+  opacity: 0.6;
+}
+.exp-when-end[data-current] {
+  color: var(--color-signal);
+}
+
+/* ── Commit dot ── */
+.exp-node {
+  grid-area: node;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: calc(var(--dot-y) - var(--dot) / 2);
+}
+.exp-dot {
+  position: relative;
+  z-index: 2;
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: 999px;
+  background: var(--color-bg);
+  border: 1.5px solid var(--color-muted);
+  transition:
+    border-color 0.35s var(--ease-out),
+    background-color 0.35s var(--ease-out),
+    box-shadow 0.35s var(--ease-out),
+    transform 0.45s var(--ease-out);
+}
+.exp-row[data-lit] .exp-dot {
+  border-color: var(--color-signal);
+  background: var(--color-signal);
+  box-shadow: 0 0 0 4px var(--color-signal-soft);
+  transform: scale(1.1);
+}
+/* The ripple each time the line reaches a role. */
+.exp-dot::after {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  border-radius: inherit;
+  border: 1px solid var(--color-signal);
+  opacity: 0;
+}
+.exp-row[data-lit] .exp-dot::after {
+  animation: expCommit 0.9s var(--ease-out) 1;
+}
+/* A current role keeps a slow pulse once lit. */
+.exp-row[data-current][data-lit] .exp-dot::after {
+  animation: expCommit 2.4s var(--ease-out) infinite;
+}
+@keyframes expCommit {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(3.2);
+    opacity: 0;
+  }
+}
+/* The open commit at the end of the line. */
+.exp-dot.is-open {
+  border-style: dashed;
+  border-color: var(--color-muted);
+}
+.exp-foot .exp-node {
+  padding-top: calc(var(--foot-h) / 2 - var(--dot) / 2);
+}
+
+/* ── Card ── */
+.exp-entry {
+  grid-area: card;
+  min-width: 0;
+  max-width: 50rem;
+  padding: var(--pad);
+  border-radius: 1.1rem;
+  border: 1px solid transparent;
+  transition:
+    background-color 0.3s var(--ease-out),
+    border-color 0.3s var(--ease-out);
+}
+.exp-row.card-press:hover .exp-entry {
+  background: var(--color-surface);
+  border-color: var(--color-border);
+}
+
+/* Phone-only facts line. On wide screens it stays in the accessibility tree
+   (the dates column is aria-hidden) but leaves the layout. */
+.exp-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.45rem;
+  min-height: 1.25rem;
+  margin: 0 0 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: calc(0.04em * var(--tracking-scale));
+  color: var(--color-muted);
+}
+.exp-meta .exp-when-start {
+  color: var(--color-text);
+}
+/* The place always takes its own line, so a long one never leaves a stray
+   separator hanging at the end of the dates. */
+.exp-meta-place {
+  flex-basis: 100%;
+  margin-top: 0.2rem;
+  opacity: 0.85;
+}
+@media (min-width: 768px) {
+  .exp-meta {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+
+.exp-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 0.85rem;
+  row-gap: 0.5rem;
+  min-height: var(--head-h);
+}
+.exp-logo {
+  display: inline-flex;
+}
+.exp-title {
+  margin: 0;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.3rem, 2.4vw, 1.75rem);
+  line-height: 1.15;
+  letter-spacing: calc(-0.025em * var(--tracking-scale));
+  color: var(--color-text);
+}
+.exp-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.exp-current {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: calc(0.16em * var(--tracking-scale));
+  text-transform: uppercase;
+  color: var(--color-signal);
+  background: var(--color-signal-soft);
+  border: 1px solid color-mix(in srgb, var(--color-signal) 30%, transparent);
+}
+.exp-current-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--color-signal);
+  box-shadow: 0 0 0 0 var(--color-signal-soft);
+  animation: expLive 2.4s ease-out infinite;
+}
+@keyframes expLive {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-signal) 55%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 7px transparent;
+  }
+}
+
+/* Text hangs off the company name, with the logo in the gutter. */
+.exp-body {
+  margin-top: 0.6rem;
+}
+@media (min-width: 768px) {
+  .exp-body {
+    padding-inline-start: calc(var(--head-h) + 0.85rem);
+  }
+}
+.exp-role {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--color-text);
+}
+.exp-desc {
+  margin: 0.55rem 0 0;
+  max-width: 62ch;
+  font-size: 0.925rem;
+  line-height: 1.65;
+  color: var(--color-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.exp-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: calc(0.16em * var(--tracking-scale));
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+/* ── Footer: load more / full timeline ── */
+.exp-foot {
+  margin-top: 1.5rem;
+}
+.exp-foot-body {
+  grid-area: card;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  min-height: var(--foot-h);
+  padding-inline: var(--pad);
+}
+.exp-foot-plus {
+  font-family: var(--font-mono);
+  color: var(--color-signal);
+  font-size: 1rem;
+  line-height: 1;
+}
+.exp-count {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: calc(0.12em * var(--tracking-scale));
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+/* ── Header aside link ── */
+.exp-aside-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: fit-content;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--color-border);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: calc(0.18em * var(--tracking-scale));
+  text-transform: uppercase;
+  color: var(--color-text);
+  transition: border-color 0.25s var(--ease-out);
+}
+.exp-aside-link:hover {
+  border-color: var(--color-signal);
+}
+.exp-aside-link:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+.exp-aside-arrow {
+  color: var(--color-signal);
+  transition: transform 0.25s var(--ease-out);
+}
+.exp-aside-link:hover .exp-aside-arrow,
+.exp-foot a:hover .exp-aside-arrow {
+  transform: translateX(3px);
+}
+[dir="rtl"] .exp-aside-arrow {
+  transform: scaleX(-1);
+}
+[dir="rtl"] .exp-aside-link:hover .exp-aside-arrow,
+[dir="rtl"] .exp-foot a:hover .exp-aside-arrow {
+  transform: scaleX(-1) translateX(3px);
+}
+
+/* ── Empty and loading ── */
+.exp-empty {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: calc(0.08em * var(--tracking-scale));
+  color: var(--color-muted);
+}
+.exp-row.is-skeleton .exp-when {
+  gap: 0.6rem;
+  padding-top: calc(var(--pad) + 0.8rem);
+}
+.exp-bone {
+  display: block;
+  height: 0.7rem;
+  margin-top: 0.6rem;
+  border-radius: 6px;
+  background: var(--color-surface-2);
+  animation: expBone 1.6s ease-in-out infinite;
+}
+.exp-head .exp-bone,
+.exp-when .exp-bone {
+  margin-top: 0;
+}
+@keyframes expBone {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exp-row[data-lit] .exp-dot::after,
+  .exp-row[data-current][data-lit] .exp-dot::after,
+  .exp-current-dot,
+  .exp-bone {
+    animation: none;
+  }
+  .exp-row[data-lit] .exp-dot {
+    transform: none;
+  }
+  .exp-aside-link:hover .exp-aside-arrow,
+  .exp-foot a:hover .exp-aside-arrow {
+    transform: none;
+  }
+  [dir="rtl"] .exp-aside-link:hover .exp-aside-arrow,
+  [dir="rtl"] .exp-foot a:hover .exp-aside-arrow {
+    transform: scaleX(-1);
+  }
+}

@@ -36,6 +36,7 @@
     "stat": {
       "curiosity": "فضول"
     },
+    "statsLabel": "أدواتي بالأرقام",
     "row": {
       "languages": "اللغات والترميز",
       "frameworks": "الأطر والجوّال",
@@ -69,7 +70,11 @@
     "openLive": "فتح الموقع المباشر لـ {{title}} (نافذة جديدة)",
     "openRepo": "فتح {{title}} على GitHub (نافذة جديدة)",
     "builtWith": "بُني باستخدام",
-    "moreSkills": "{{count}} أخرى"
+    "moreSkills": "{{count}} أخرى",
+    "archiveLabel": "الأرشيف",
+    "archiveCount": "المجموع {{count}}",
+    "filterLabel": "تصفية المشاريع حسب الفئة",
+    "loading": "جارٍ تحميل المشاريع"
   },
   "experience": {
     "label": "المسيرة المهنية",
@@ -85,27 +90,42 @@
     "viewFullTimeline": "عرض المسيرة كاملة",
     "projectsLabel": "ما تم بناؤه",
     "projectsHeading": "مشاريع في {{company}}",
-    "viewRole": "عرض الدور"
+    "viewRole": "عرض الدور",
+    "showing": "{{shown}} من أصل {{total}}"
   },
   "contact": {
     "label": "لنتواصل",
-    "title": "تواصل معي",
+    "title": "لنبنِ",
+    "titleMuted": "شيئًا معًا.",
     "intro": "لديك مشروع في ذهنك؟ يسعدني أن أسمع عنه.",
     "directTitle": "أو تواصل معي مباشرةً",
     "backSoon": "سأرد عليك قريبًا.",
     "sending": "جارٍ الإرسال…",
     "email": "البريد الإلكتروني",
     "message": "رسالتك",
-    "submit": "إرسال",
+    "submit": "إرسال الرسالة",
     "received": "وصلتني رسالتك، شكرًا لك!",
     "placeholder": {
       "email": "بريدك@الإلكتروني.com",
       "message": "أخبرني عن مشروعك..."
-    }
+    },
+    "emailLabel": "راسلني على",
+    "copy": "نسخ البريد",
+    "copied": "تم النسخ",
+    "copiedAnnounce": "تم نسخ عنوان البريد إلى الحافظة",
+    "copyFailed": "تعذّر النسخ. حدّد العنوان يدويًا.",
+    "formTitle": "أو اترك رسالة",
+    "formError": "حدث خطأ ما. حاول مرة أخرى، أو راسلني مباشرةً.",
+    "sendAnother": "إرسال رسالة أخرى"
   },
   "footer": {
     "copyright": "© {{year}} محمد العجمي",
-    "built": "صُنع بـ"
+    "built": "صُنع بـ",
+    "backToTop": "العودة إلى الأعلى",
+    "city": "الخبر",
+    "localTime": "التوقيت المحلي",
+    "index": "الفهرس",
+    "elsewhere": "تجدني أيضًا على"
   },
   "error": {
     "eyebrow": "خطأ",

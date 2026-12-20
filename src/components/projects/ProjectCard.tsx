@@ -1,21 +1,78 @@
 import ProjectGrid from "./ProjectGrid";
 import ProjectWalk from "../walk/ProjectWalk";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { motion, AnimatePresence } from "motion/react";
+import { motion } from "motion/react";
 import { Reveal } from "../../motion/Reveal";
+import SectionHeader from "../SectionHeader";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { FaChevronDown, FaArrowRight } from "react-icons/fa";
+import { FaArrowDown, FaArrowRight } from "react-icons/fa";
 import { fetchProjects, type Locale, type Project } from "../../lib/supabase";
+import "./projects.css";
 
 const PAGE_SIZE = 6;
 const LOAD_STEP = 3;
 
+const PILL_SPRING = { type: "spring", duration: 0.6, bounce: 0.14 } as const;
+
+function ViewAllLink({ className = "" }: { className?: string }) {
+  const { t } = useTranslation();
+  return (
+    <Link to="/projects" className={`archive-link ${className}`}>
+      <span>{t("projects.viewAll")}</span>
+      <FaArrowRight size={10} className="archive-link-arrow" aria-hidden />
+    </Link>
+  );
+}
+
+type Tab = { id: number | null; name: string; count: number };
+
+/** Category filter: a pill segmented control whose active pill slides. */
+function FilterTabs({
+  tabs,
+  activeId,
+  onChange,
+}: {
+  tabs: Tab[];
+  activeId: number | null;
+  onChange: (id: number | null) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="archive-filter-scroller">
+      <div role="group" aria-label={t("projects.filterLabel")} className="archive-filter">
+        {tabs.map((tab) => {
+          const active = activeId === tab.id;
+          return (
+            <button
+              key={tab.id ?? "all"}
+              type="button"
+              aria-pressed={active}
+              onClick={() => onChange(tab.id)}
+              className="archive-filter-btn"
+            >
+              {active && (
+                <motion.span
+                  layoutId="archive-filter-pill"
+                  className="archive-filter-pill"
+                  transition={PILL_SPRING}
+                  aria-hidden
+                />
+              )}
+              <span className="relative">{tab.name}</span>
+              <span className="archive-filter-count relative">{tab.count}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export default function ProjectCard() {
   const { t, i18n } = useTranslation();
   const locale = (i18n.language === "ar" ? "ar" : "en") as Locale;
-  const isRtl = i18n.language === "ar";
 
   // Filter on category id rather than the translated name: two categories can
   // share a localized label, and a name-based filter resets on every language
@@ -23,10 +80,12 @@ export default function ProjectCard() {
   const [categoryId, setCategoryId] = useState<number | null>(null);
   const [visible, setVisible] = useState(PAGE_SIZE);
 
-  // Reset pagination when filter changes
-  useEffect(() => {
+  const selectCategory = (id: number | null) => {
+    // Reset pagination in the same render as the filter, so the grid never
+    // shows one frame of the new category at the old page size.
+    setCategoryId(id);
     setVisible(PAGE_SIZE);
-  }, [categoryId]);
+  };
 
   const { data: projects = [], isLoading } = useQuery<Project[]>({
     queryKey: ["projects", locale],
@@ -44,9 +103,9 @@ export default function ProjectCard() {
     ).values(),
   );
 
-  const filterTabs = [
+  const filterTabs: Tab[] = [
     {
-      id: null as number | null,
+      id: null,
       name: t("projects.all"),
       count: hasFeatured ? nonFeaturedProjects.length : projects.length,
     },
@@ -68,285 +127,128 @@ export default function ProjectCard() {
       : projects.filter((p) => p.category?.id === categoryId);
 
   const shown = allFiltered.slice(0, visible);
-  const remaining = Math.max(0, allFiltered.length - visible);
-  const hasMore = remaining > 0;
+  const hasMore = allFiltered.length > visible;
+  const progress = allFiltered.length ? (shown.length / allFiltered.length) * 100 : 0;
+  const showArchive = nonFeaturedProjects.length > 0 || !hasFeatured;
 
   return (
-    /* Plain <section> (no CSS transform) so `position: sticky` inside
-       FeaturedProjectStack sticks cleanly to the viewport while scrolling. */
-    <section id="projects" className="w-full flex flex-col gap-12 sm:gap-16">
-      {/* Header */}
-      <Reveal className="text-center flex flex-col gap-3">
-        <span className="section-label block">{t("projects.label")}</span>
-        <h2
-          className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight"
-          style={{ fontFamily: "var(--font-display)" }}
-        >
-          {t("projects.title")}
-        </h2>
-        <p
-          className="text-base max-w-lg mx-auto mt-1"
-          style={{ color: "var(--color-muted)" }}
-        >
-          {t("projects.subtitle")}
-        </p>
-      </Reveal>
+    /* Plain, untransformed <section>: nav jumps measure it, and the walk's
+       sticky stage must not sit inside a transformed or clipping box. */
+    <section id="projects" className="w-full">
+      <div className="flex flex-col gap-16 sm:gap-24">
+        <SectionHeader
+          index="04"
+          label={t("projects.label")}
+          title={t("projects.title")}
+          subtitle={t("projects.subtitle")}
+          aside={<ViewAllLink className="self-start" />}
+        />
 
-      {isLoading ? (
-        <div className="flex justify-center py-16">
-          <div
-            className="w-9 h-9 rounded-full border-2 border-t-transparent animate-spin"
-            style={{ borderColor: "var(--color-muted)" }}
-          />
-        </div>
-      ) : (
-        <>
-          {/* Flagged projects: the scroll-driven 3D walk (falls back to the
-              stacked cards for reduced motion or no WebGL). */}
-          {hasFeatured && <ProjectWalk projects={featuredProjects} />}
+        {isLoading ? (
+          <div className="flex justify-center py-16" role="status" aria-label={t("projects.loading")}>
+            <div
+              className="w-9 h-9 rounded-full border-2 animate-spin"
+              style={{ borderColor: "var(--color-border)", borderTopColor: "var(--color-signal)" }}
+            />
+          </div>
+        ) : (
+          <>
+            {/* Flagged projects: the scroll-driven 3D walk (falls back to the
+                stacked cards for reduced motion or no WebGL). Full-bleed, so
+                it is left out of any Reveal transform. */}
+            {hasFeatured && <ProjectWalk projects={featuredProjects} />}
 
-          {/* Remaining / filterable projects archive */}
-          {(nonFeaturedProjects.length > 0 || !hasFeatured) && (
-            <div className="flex flex-col gap-8 pt-2">
-              {hasFeatured && (
-                <div
-                  className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-6"
-                  style={{ borderTop: "1px solid var(--color-border)" }}
-                >
-                  <div className="flex flex-col gap-1.5">
-                    <h3
-                      className="text-2xl sm:text-3xl font-bold tracking-tight"
-                      style={{ fontFamily: "var(--font-display)" }}
-                    >
-                      {t("projects.moreTitle")}
-                    </h3>
-                    <p className="text-sm" style={{ color: "var(--color-muted)" }}>
-                      {t("projects.moreSubtitle")}
-                    </p>
+            {showArchive && (
+              <div className="flex flex-col gap-10 sm:gap-12">
+                <Reveal className="flex flex-col gap-7">
+                  <div className="archive-rule">
+                    <span className="commit-dot" aria-hidden />
+                    <span className="section-label">{t("projects.archiveLabel")}</span>
+                    <span className="archive-rule-line" aria-hidden />
+                    <span className="section-label" style={{ fontVariantNumeric: "tabular-nums" }}>
+                      {t("projects.archiveCount", { count: filterTabs[0].count })}
+                    </span>
                   </div>
 
-                  <Link
-                    to="/projects"
-                    className="inline-flex items-center gap-2 text-xs font-semibold transition-colors self-start sm:self-auto"
-                    style={{
-                      color: "var(--color-muted)",
-                      fontFamily: "var(--font-mono)",
-                    }}
-                    onMouseEnter={(e) => {
-                      (e.currentTarget as HTMLElement).style.color = "var(--color-text)";
-                    }}
-                    onMouseLeave={(e) => {
-                      (e.currentTarget as HTMLElement).style.color = "var(--color-muted)";
-                    }}
-                  >
-                    <span>{t("projects.viewAll")}</span>
-                    <FaArrowRight
-                      size={10}
-                      style={{ transform: isRtl ? "scaleX(-1)" : undefined }}
-                    />
-                  </Link>
-                </div>
-              )}
+                  <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+                    {hasFeatured && (
+                      <div className="flex flex-col gap-2.5 max-w-md">
+                        <h3 className="archive-title">{t("projects.moreTitle")}</h3>
+                        <p className="text-sm sm:text-base" style={{ color: "var(--color-muted)" }}>
+                          {t("projects.moreSubtitle")}
+                        </p>
+                      </div>
+                    )}
+                    {filterTabs.length > 1 && (
+                      <FilterTabs tabs={filterTabs} activeId={categoryId} onChange={selectCategory} />
+                    )}
+                  </div>
+                </Reveal>
 
-              {/* Filter tabs */}
-              <div
-                className={`flex flex-wrap gap-2 ${
-                  hasFeatured ? "justify-start" : "justify-center"
-                }`}
-              >
-                {filterTabs.map((cat) => {
-                  const active = categoryId === cat.id;
-                  return (
-                    <button
-                      key={cat.id ?? "all"}
-                      onClick={() => setCategoryId(cat.id)}
-                      className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium transition-all"
-                      style={{
-                        background: active
-                          ? "var(--color-primary)"
-                          : "var(--color-surface)",
-                        color: active ? "var(--color-bg)" : "var(--color-muted)",
-                        border: `1px solid ${
-                          active ? "var(--color-primary)" : "var(--color-border)"
-                        }`,
-                      }}
-                    >
-                      <span>{cat.name}</span>
-                      <span
-                        className="text-[11px] opacity-70"
-                        style={{ fontFamily: "var(--font-mono)" }}
-                      >
-                        {cat.count}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
+                <ProjectGrid
+                  projects={shown}
+                  staggerFrom={visible - LOAD_STEP}
+                  showFeaturedBadge={categoryId !== null}
+                  titleAs={hasFeatured ? "h4" : "h3"}
+                />
 
-              {/* Cards */}
-              <div className="flex flex-col gap-10">
-                <motion.div
-                  key={categoryId ?? "all"}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.32 }}
-                >
-                  <ProjectGrid
-                    projects={shown}
-                    staggerFrom={visible - LOAD_STEP}
-                    showFeaturedBadge={categoryId !== null}
-                  />
-                </motion.div>
-
-                {/* Load More */}
-                <AnimatePresence>
-                  {hasMore && (
-                    <motion.div
-                      className="flex flex-col items-center gap-3"
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: 8 }}
-                      transition={{ duration: 0.25 }}
-                    >
-                      <p
-                        className="text-xs"
-                        style={{
-                          fontFamily: "var(--font-mono)",
-                          color: "var(--color-muted)",
-                          letterSpacing: "calc(0.08em * var(--tracking-scale))",
-                        }}
-                      >
-                        {t("projects.showing", {
-                          shown: shown.length,
-                          total: allFiltered.length,
-                        })}
-                      </p>
+                {/* Progress drawn as a commit line: the head dot travels as
+                    more of the archive is loaded. */}
+                {allFiltered.length > 0 && (
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-8 pt-2">
+                    <p className="archive-counter shrink-0" aria-live="polite">
+                      {hasMore
+                        ? t("projects.showing", { shown: shown.length, total: allFiltered.length })
+                        : t("projects.allLoaded", { count: allFiltered.length })}
+                    </p>
+                    <div className="archive-progress flex-1" aria-hidden>
+                      <span className="archive-progress-fill" style={{ width: `${progress}%` }} />
+                      <span className="archive-progress-head" style={{ insetInlineStart: `${progress}%` }} />
+                    </div>
+                    {hasMore ? (
                       <button
+                        type="button"
                         onClick={() => setVisible((v) => v + LOAD_STEP)}
-                        className="group flex items-center gap-2.5 px-7 py-3 rounded-full text-sm font-semibold transition-all"
-                        style={{
-                          background: "var(--color-surface)",
-                          border: "1px solid var(--color-border)",
-                          color: "var(--color-text)",
-                        }}
-                        onMouseEnter={(e) => {
-                          (e.currentTarget as HTMLElement).style.borderColor =
-                            "var(--color-primary)";
-                          (e.currentTarget as HTMLElement).style.background =
-                            "var(--color-surface-2)";
-                        }}
-                        onMouseLeave={(e) => {
-                          (e.currentTarget as HTMLElement).style.borderColor =
-                            "var(--color-border)";
-                          (e.currentTarget as HTMLElement).style.background =
-                            "var(--color-surface)";
-                        }}
+                        className="btn-ghost group self-start sm:self-auto inline-flex items-center gap-2.5 h-11 px-6 rounded-full text-sm font-semibold"
                       >
                         {t("projects.loadMore")}
-                        <motion.span
-                          animate={{ y: [0, 3, 0] }}
-                          transition={{
-                            duration: 1.4,
-                            repeat: Infinity,
-                            ease: "easeInOut",
-                          }}
-                        >
-                          <FaChevronDown
-                            size={12}
-                            style={{ color: "var(--color-muted)" }}
-                          />
-                        </motion.span>
+                        <FaArrowDown
+                          size={11}
+                          aria-hidden
+                          className="transition-transform duration-300 motion-safe:group-hover:translate-y-0.5"
+                          style={{ color: "var(--color-signal)" }}
+                        />
                       </button>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-
-                {!hasMore && allFiltered.length > 0 && (
-                  <div className="flex justify-center">
-                    <Link
-                      to="/projects"
-                      className="flex items-center gap-2.5 px-7 py-3 rounded-full text-sm font-semibold transition-all"
-                      style={{
-                        background: "var(--color-surface)",
-                        border: "1px solid var(--color-border)",
-                        color: "var(--color-text)",
-                      }}
-                      onMouseEnter={(e) => {
-                        (e.currentTarget as HTMLElement).style.borderColor =
-                          "var(--color-primary)";
-                        (e.currentTarget as HTMLElement).style.background =
-                          "var(--color-surface-2)";
-                      }}
-                      onMouseLeave={(e) => {
-                        (e.currentTarget as HTMLElement).style.borderColor =
-                          "var(--color-border)";
-                        (e.currentTarget as HTMLElement).style.background =
-                          "var(--color-surface)";
-                      }}
-                    >
-                      {t("projects.viewAll")}
-                      <FaArrowRight
-                        size={11}
-                        style={{
-                          color: "var(--color-muted)",
-                          transform: isRtl ? "scaleX(-1)" : undefined,
-                        }}
-                      />
-                    </Link>
+                    ) : (
+                      <Link
+                        to="/projects"
+                        className="btn-ghost group self-start sm:self-auto inline-flex items-center gap-2.5 h-11 px-6 rounded-full text-sm font-semibold"
+                      >
+                        {t("projects.viewAll")}
+                        <span className="flex rtl:-scale-x-100">
+                          <FaArrowRight
+                            size={11}
+                            aria-hidden
+                            className="transition-transform duration-300 motion-safe:group-hover:translate-x-1"
+                            style={{ color: "var(--color-signal)" }}
+                          />
+                        </span>
+                      </Link>
+                    )}
                   </div>
                 )}
-
-                {!hasMore && allFiltered.length > PAGE_SIZE && (
-                  <motion.p
-                    className="text-center text-xs"
-                    style={{
-                      fontFamily: "var(--font-mono)",
-                      color: "var(--color-muted)",
-                      letterSpacing: "calc(0.12em * var(--tracking-scale))",
-                    }}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                  >
-                    {t("projects.allLoaded", { count: allFiltered.length })}
-                  </motion.p>
-                )}
               </div>
-            </div>
-          )}
+            )}
 
-          {/* If every project is featured, still offer a link to the full index */}
-          {hasFeatured && nonFeaturedProjects.length === 0 && (
-            <div className="flex justify-center pt-2">
-              <Link
-                to="/projects"
-                className="flex items-center gap-2.5 px-7 py-3 rounded-full text-sm font-semibold transition-all"
-                style={{
-                  background: "var(--color-surface)",
-                  border: "1px solid var(--color-border)",
-                  color: "var(--color-text)",
-                }}
-                onMouseEnter={(e) => {
-                  (e.currentTarget as HTMLElement).style.borderColor = "var(--color-primary)";
-                  (e.currentTarget as HTMLElement).style.background = "var(--color-surface-2)";
-                }}
-                onMouseLeave={(e) => {
-                  (e.currentTarget as HTMLElement).style.borderColor = "var(--color-border)";
-                  (e.currentTarget as HTMLElement).style.background = "var(--color-surface)";
-                }}
-              >
-                {t("projects.viewAll")}
-                <FaArrowRight
-                  size={11}
-                  style={{
-                    color: "var(--color-muted)",
-                    transform: isRtl ? "scaleX(-1)" : undefined,
-                  }}
-                />
-              </Link>
-            </div>
-          )}
-        </>
-      )}
+            {/* Every project is featured: still offer the full index. */}
+            {hasFeatured && nonFeaturedProjects.length === 0 && (
+              <div className="flex justify-center">
+                <ViewAllLink />
+              </div>
+            )}
+          </>
+        )}
+      </div>
     </section>
   );
 }

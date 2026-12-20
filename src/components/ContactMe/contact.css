@@ -1,0 +1,214 @@
+/* ── Contact (chapter 05) ─────────────────────────────────────────────────
+   The page's closing moment: one oversized address to write to, a copy
+   button, and a quiet form for anyone who'd rather not open a mail client. */
+
+/* The address is always set left-to-right (the link carries dir="ltr"), so
+   its underline and arrow keep their Latin direction in Arabic too. */
+.contact-email {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.6rem, 4.9vw, 4.75rem);
+  line-height: 1.05;
+  letter-spacing: calc(-0.035em * var(--tracking-scale));
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+  padding-bottom: 0.12em;
+  /* Underline as a background so it can fill with ember from the start edge. */
+  background-image:
+    linear-gradient(var(--color-signal), var(--color-signal)),
+    linear-gradient(var(--color-border), var(--color-border));
+  background-size:
+    0% 2px,
+    100% 1px;
+  background-position:
+    left bottom,
+    left bottom;
+  background-repeat: no-repeat;
+  transition:
+    background-size 0.7s var(--ease-out),
+    color 0.3s ease;
+}
+.contact-email:hover,
+.contact-email:focus-visible {
+  background-size:
+    100% 2px,
+    100% 1px;
+}
+.contact-email:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 6px;
+  border-radius: 6px;
+}
+.contact-email-arrow {
+  display: inline-block;
+  vertical-align: -0.02em;
+  margin-inline-start: 0.18em;
+  width: 0.62em;
+  height: 0.62em;
+  color: var(--color-signal);
+  transition: transform 0.5s var(--ease-out);
+}
+.contact-email:hover .contact-email-arrow {
+  transform: translate(0.06em, -0.06em) rotate(45deg);
+}
+
+.contact-copy[data-state="copied"] {
+  border-color: var(--color-signal);
+  color: var(--color-signal);
+}
+
+/* Direct channels: hairline rows that light up on hover. */
+.contact-channel {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text);
+  transition:
+    color 0.2s ease,
+    border-color 0.25s ease,
+    padding 0.4s var(--ease-out);
+}
+.contact-channel:hover {
+  border-bottom-color: var(--color-signal);
+  padding-inline-start: 0.4rem;
+}
+.contact-channel:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.contact-channel-arrow {
+  color: var(--color-muted);
+  transition:
+    color 0.2s ease,
+    transform 0.4s var(--ease-out);
+}
+.contact-channel:hover .contact-channel-arrow {
+  color: var(--color-signal);
+  transform: translate(2px, -2px);
+}
+[dir="rtl"] .contact-channel-arrow {
+  transform: scaleX(-1);
+}
+[dir="rtl"] .contact-channel:hover .contact-channel-arrow {
+  transform: scaleX(-1) translate(2px, -2px);
+}
+
+/* Form card */
+.contact-card {
+  position: relative;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  overflow: hidden;
+}
+.contact-card::before {
+  /* A faint ember wash in one corner, the same light source as the hero. */
+  content: "";
+  position: absolute;
+  inset-inline-end: -20%;
+  top: -40%;
+  width: 70%;
+  height: 90%;
+  pointer-events: none;
+  background: radial-gradient(circle, var(--color-signal-soft) 0%, transparent 65%);
+  opacity: 0.8;
+}
+.contact-label {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: calc(0.14em * var(--tracking-scale));
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+.contact-label-index {
+  color: var(--color-signal);
+}
+
+.contact-card .form-input {
+  background: var(--color-bg);
+  border-radius: 12px;
+}
+.contact-card .form-input:hover {
+  border-color: color-mix(in srgb, var(--color-text) 22%, transparent);
+}
+.contact-card .form-input:focus,
+.contact-card .form-input:focus-visible {
+  border-color: var(--color-signal);
+  outline: 2px solid var(--color-signal);
+  outline-offset: -1px;
+  box-shadow: 0 0 0 5px var(--color-signal-soft);
+}
+.contact-card .form-input[aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+
+/* Errors share one hue in both themes, tuned for contrast on each surface. */
+.contact-card {
+  --color-error: #b4232f;
+}
+.dark .contact-card {
+  --color-error: #ff7b86;
+}
+.contact-error {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8125rem;
+  color: var(--color-error);
+}
+.contact-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.8rem 1rem;
+  border-radius: 12px;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--color-error);
+  background: color-mix(in srgb, var(--color-error) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-error) 35%, transparent);
+}
+
+/* Success: a commit dot with a ring, the motif's "merged" state. */
+.contact-success-dot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 999px;
+  color: var(--color-on-signal);
+  background: var(--color-signal);
+  box-shadow:
+    0 0 0 8px var(--color-signal-soft),
+    0 0 0 9px color-mix(in srgb, var(--color-signal) 35%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-email,
+  .contact-email-arrow,
+  .contact-channel,
+  .contact-channel-arrow {
+    transition: none;
+  }
+  .contact-email:hover .contact-email-arrow,
+  .contact-channel:hover .contact-channel-arrow {
+    transform: none;
+  }
+  [dir="rtl"] .contact-channel:hover .contact-channel-arrow {
+    transform: scaleX(-1);
+  }
+  .contact-channel:hover {
+    padding-inline-start: 0;
+  }
+}

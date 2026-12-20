@@ -28,7 +28,7 @@ type AboutCardProps = {
   customAboutAr?: string | null;
 };
 
-const AVATARS = ["/1.png", "/2.png", "/3.png", "/4.png", "/5.png"];
+const AVATARS = ["/1.webp", "/2.webp", "/3.webp", "/4.webp", "/5.webp"];
 
 /** When the hero choreography starts, after the nav has settled. */
 const INTRO = 0.25;

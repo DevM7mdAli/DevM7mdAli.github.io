@@ -29,4 +29,14 @@ export type WalkCanvasProps = {
   lowPower: boolean;
   /** Called once, after the first frame with every texture resolved or failed. */
   onReady?: () => void;
+  /**
+   * Where each station's copy block sits over the canvas, index-aligned with
+   * `stations`, in fractions of the stage (0..1, y down). Read it per frame
+   * with `.get()`. The scene frames each parked screen above its copy and
+   * fades the line behind it. Missing entries fall back to an estimate.
+   */
+  copyRects?: MotionValue<(ViewportRect | null)[]>;
 };
+
+/** A box in fractions of the stage: x to the right, y down, 0..1. */
+export type ViewportRect = { left: number; top: number; right: number; bottom: number };
