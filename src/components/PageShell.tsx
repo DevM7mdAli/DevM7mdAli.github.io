@@ -5,6 +5,7 @@ import { FaArrowLeft } from "react-icons/fa";
 import NavBar from "./NavBar";
 import Footer from "./Footer";
 import { useProfile } from "../hooks/useProfile";
+import { useSmoothScroll } from "../hooks/useSmoothScroll";
 
 type Props = {
   children: ReactNode;
@@ -16,6 +17,7 @@ type Props = {
 /** Chrome shared by every standalone route: nav, container, footer. */
 export default function PageShell({ children, backTo, backLabel }: Props) {
   const profile = useProfile();
+  useSmoothScroll();
   const { i18n } = useTranslation();
   const isRtl = i18n.language === "ar";
 

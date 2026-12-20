@@ -1,7 +1,8 @@
 import { FaGithub, FaLinkedin, FaLock, FaHeart } from "react-icons/fa";
 import { MdEmail } from "react-icons/md";
 import { FaSquareXTwitter } from "react-icons/fa6";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
+import { EASE_OUT } from "../motion/tokens";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
@@ -40,7 +41,7 @@ export default function Footer({
       className="w-full mt-24"
       initial={{ opacity: 0 }}
       whileInView={{ opacity: 1 }}
-      transition={{ duration: 0.6 }}
+      transition={{ duration: 0.8, ease: EASE_OUT }}
       viewport={{ once: true }}
     >
       {/* Top divider */}

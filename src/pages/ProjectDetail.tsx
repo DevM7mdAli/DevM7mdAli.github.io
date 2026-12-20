@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { FaExternalLinkAlt, FaGithub, FaBriefcase, FaChevronRight } from "react-icons/fa";
 import { MdImageNotSupported } from "react-icons/md";
 import { fetchProjectBySlug, type Locale } from "../lib/supabase";

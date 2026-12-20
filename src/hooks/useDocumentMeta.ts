@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 
 const SITE = "https://mohammed.win";
-const DEFAULT_TITLE = "Mohammed Alajmi | Senior Software & Full-Stack Engineer";
+const DEFAULT_TITLE = "Mohammed Alajmi | Full-Stack Software Engineer";
 
 type Meta = {
   title?: string;

@@ -1,5 +1,6 @@
 import { useForm, ValidationError } from "@formspree/react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
+import { Reveal } from "../../motion/Reveal";
 import { useTranslation } from "react-i18next";
 import { FaPaperPlane, FaCheckCircle } from "react-icons/fa";
 import { MdEmail } from "react-icons/md";
@@ -47,13 +48,9 @@ export default function ContactForm() {
   }
 
   return (
-    <motion.section
+    <Reveal as="section"
       id="contact"
       className="w-full flex flex-col gap-12"
-      initial={{ opacity: 0, y: 48 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.75, type: "spring", stiffness: 75 }}
-      viewport={{ once: true, margin: "-8%" }}
     >
       {/* Header */}
       <div className="text-center flex flex-col gap-3">
@@ -175,6 +172,6 @@ export default function ContactForm() {
           </button>
         </form>
       </div>
-    </motion.section>
+    </Reveal>
   );
 }

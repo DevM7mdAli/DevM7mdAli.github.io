@@ -2,7 +2,8 @@ import ProjectGrid from "./ProjectGrid";
 import FeaturedProjectStack from "./FeaturedProjectStack";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
+import { Reveal } from "../../motion/Reveal";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { FaChevronDown, FaArrowRight } from "react-icons/fa";
@@ -75,13 +76,7 @@ export default function ProjectCard() {
        FeaturedProjectStack sticks cleanly to the viewport while scrolling. */
     <section id="projects" className="w-full flex flex-col gap-12 sm:gap-16">
       {/* Header */}
-      <motion.div
-        className="text-center flex flex-col gap-3"
-        initial={{ opacity: 0, y: 28 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.65, type: "spring", stiffness: 80 }}
-        viewport={{ once: true, margin: "-8%" }}
-      >
+      <Reveal className="text-center flex flex-col gap-3">
         <span className="section-label block">{t("projects.label")}</span>
         <h2
           className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight"
@@ -95,7 +90,7 @@ export default function ProjectCard() {
         >
           {t("projects.subtitle")}
         </p>
-      </motion.div>
+      </Reveal>
 
       {isLoading ? (
         <div className="flex justify-center py-16">

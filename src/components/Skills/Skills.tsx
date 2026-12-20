@@ -1,4 +1,5 @@
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
+import { Reveal } from "../../motion/Reveal";
 import { useTranslation } from "react-i18next";
 import SkillsCarousel from "./SkillsCarousel";
 import { useSkillRows } from "../../hooks/useSkills";
@@ -16,13 +17,9 @@ export default function Skills() {
   ];
 
   return (
-    <motion.section
+    <Reveal as="section"
       id="Skills"
       className="w-full flex flex-col gap-12"
-      initial={{ opacity: 0, y: 48 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.75, type: "spring", stiffness: 75 }}
-      viewport={{ once: true, margin: "-8%" }}
     >
       {/* ── Header ─────────────────────────────────────────── */}
       <div className="flex flex-col gap-8">
@@ -100,6 +97,6 @@ export default function Skills() {
 
       {/* ── 3-row full-bleed infinite carousel ─────────────── */}
       <SkillsCarousel />
-    </motion.section>
+    </Reveal>
   );
 }

@@ -1,4 +1,4 @@
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
 import InfoPart from "./InfoPart";
 import type { Project } from "../../lib/supabase";
 

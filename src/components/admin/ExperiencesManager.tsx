@@ -22,7 +22,7 @@ import {
   FaCalendarAlt,
   FaMapMarkerAlt,
 } from "react-icons/fa";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
 
 /* `date` columns need a full ISO date; <input type="month"> gives YYYY-MM.
    Existing rows are all stored on the 1st, so that's the convention. */

@@ -1,16 +1,21 @@
-import { useEffect, useRef, useState } from "react";
-import {
-  FaGithub,
-  FaLinkedin,
-  FaDownload,
-  FaChevronDown,
-  FaLayerGroup,
-} from "react-icons/fa";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { FaGithub, FaLinkedin, FaArrowRight } from "react-icons/fa";
 import { MdEmail } from "react-icons/md";
 import { FaSquareXTwitter } from "react-icons/fa6";
-import { AnimatePresence, motion, useInView } from "framer-motion";
-import { TypeAnimation } from "react-type-animation";
+import { FiArrowUpRight } from "react-icons/fi";
+import {
+  AnimatePresence,
+  animate,
+  motion,
+  useInView,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+  type MotionValue,
+} from "motion/react";
 import { useTranslation } from "react-i18next";
+import { EASE_IN_OUT, EASE_OUT } from "../../motion/tokens";
 
 type AboutCardProps = {
   about: string;
@@ -23,15 +28,161 @@ type AboutCardProps = {
   customAboutAr?: string | null;
 };
 
-const letterVariants = {
-  hidden: { opacity: 0, filter: "blur(8px)", y: 16 },
-  visible: (i: number) => ({
-    opacity: 1,
-    filter: "blur(0px)",
-    y: 0,
-    transition: { delay: i * 0.045, duration: 0.4, ease: "easeOut" as const },
-  }),
-};
+const AVATARS = ["/1.png", "/2.png", "/3.png", "/4.png", "/5.png"];
+
+/** When the hero choreography starts, after the nav has settled. */
+const INTRO = 0.25;
+
+// ── Commit line ──────────────────────────────────────────────────────────
+// A branch line that draws itself across the hero, with commit dots that land
+// as the stroke passes them. It exits the bottom edge on purpose: the 3D walk
+// below picks the same line up and travels along it.
+// Routed through the hero's empty space: in past the headline's right edge,
+// under the avatar, and out at the bottom between the role and the CTAs.
+const LINE_PATH =
+  "M1500 60 C1360 120 1330 250 1200 330 C1060 416 900 400 850 480 C800 560 620 560 580 640 C540 720 650 790 650 920";
+// Phones have no empty band to cross, so the line rides the side gutter and
+// only turns inward below the CTAs, landing on the scroll cue.
+const LINE_PATH_MOBILE = "M430 40 C392 90 381 160 381 260 L381 640 C381 760 200 770 196 900";
+const COMMITS = [0.2, 0.46, 0.72];
+
+function useIsNarrow() {
+  const query = "(max-width: 639px)";
+  const [narrow, setNarrow] = useState(() => window.matchMedia(query).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const on = () => setNarrow(mq.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return narrow;
+}
+
+function CommitDot({ path, at, progress }: { path: SVGPathElement | null; at: number; progress: MotionValue<number> }) {
+  const scale = useTransform(progress, [at - 0.01, at + 0.05], [0, 1]);
+  const ring = useTransform(progress, [at, at + 0.12], [0.6, 2.4]);
+  const ringOpacity = useTransform(progress, [at, at + 0.04, at + 0.14], [0, 0.55, 0]);
+  if (!path) return null;
+  const p = path.getPointAtLength(path.getTotalLength() * at);
+  return (
+    <g transform={`translate(${p.x} ${p.y})`}>
+      <motion.circle r={14} fill="none" stroke="var(--color-signal)" strokeWidth={1} style={{ scale: ring, opacity: ringOpacity }} />
+      <motion.circle r={5} fill="var(--color-bg)" stroke="var(--color-signal)" strokeWidth={2} style={{ scale }} />
+    </g>
+  );
+}
+
+function CommitLine({ isRtl }: { isRtl: boolean }) {
+  const pathRef = useRef<SVGPathElement>(null);
+  const [path, setPath] = useState<SVGPathElement | null>(null);
+  const narrow = useIsNarrow();
+  const d = narrow ? LINE_PATH_MOBILE : LINE_PATH;
+  const progress = useMotionValue(0);
+  const reduce = useReducedMotion();
+
+  // Re-read the element when the route changes so the dots re-measure.
+  useLayoutEffect(() => setPath(pathRef.current), [d]);
+  useEffect(() => {
+    if (reduce) {
+      progress.set(1);
+      return;
+    }
+    const controls = animate(progress, 1, { duration: 2.8, delay: INTRO + 0.35, ease: EASE_IN_OUT });
+    return () => controls.stop();
+  }, [progress, reduce]);
+
+  return (
+    <svg
+      className="absolute inset-0 w-full h-full pointer-events-none"
+      viewBox={narrow ? "0 0 390 844" : "0 0 1440 900"}
+      preserveAspectRatio="xMidYMid slice"
+      aria-hidden
+      style={{ transform: isRtl ? "scaleX(-1)" : undefined }}
+    >
+      <defs>
+        <filter id="commit-glow" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="6" />
+        </filter>
+      </defs>
+      {/* Ghost track: where the line will go. */}
+      <path d={d} fill="none" stroke="var(--color-border)" strokeWidth={1} />
+      <motion.path
+        d={d}
+        fill="none"
+        stroke="var(--color-signal)"
+        strokeWidth={6}
+        opacity={0.35}
+        filter="url(#commit-glow)"
+        className="hero-line-glow"
+        style={{ pathLength: progress }}
+      />
+      <motion.path
+        ref={pathRef}
+        d={d}
+        fill="none"
+        stroke="var(--color-signal)"
+        strokeWidth={1.75}
+        strokeLinecap="round"
+        style={{ pathLength: progress }}
+      />
+      {COMMITS.map((at) => (
+        <CommitDot key={`${d}-${at}`} path={path} at={at} progress={progress} />
+      ))}
+    </svg>
+  );
+}
+
+// ── Rotating role ────────────────────────────────────────────────────────
+function RoleRotator({ roles }: { roles: string[] }) {
+  const [i, setI] = useState(0);
+  const reduce = useReducedMotion();
+  useEffect(() => {
+    if (reduce || roles.length < 2) return;
+    const id = setInterval(() => setI((n) => (n + 1) % roles.length), 2600);
+    return () => clearInterval(id);
+  }, [roles.length, reduce]);
+
+  return (
+    <span className="relative inline-grid align-bottom" style={{ perspective: 600 }}>
+      {/* Every role stacked invisibly in one grid cell, so the box is as wide
+          as the longest one and the layout never shifts between swaps. */}
+      {roles.map((r) => (
+        <span key={r} className="invisible col-start-1 row-start-1 whitespace-nowrap" aria-hidden>
+          {r}
+        </span>
+      ))}
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.span
+          key={roles[i]}
+          className="col-start-1 row-start-1 whitespace-nowrap"
+          style={{ color: "var(--color-text)", transformOrigin: "50% 100%" }}
+          initial={{ opacity: 0, y: "0.4em", rotateX: 70 }}
+          animate={{ opacity: 1, y: 0, rotateX: 0 }}
+          exit={{ opacity: 0, y: "-0.3em", rotateX: -50 }}
+          transition={{ duration: 0.5, ease: EASE_OUT }}
+        >
+          {roles[i]}
+        </motion.span>
+      </AnimatePresence>
+    </span>
+  );
+}
+
+// ── Headline word: rises out of a mask ───────────────────────────────────
+function MaskWord({ children, delay }: { children: React.ReactNode; delay: number }) {
+  return (
+    <span className="hero-mask inline-flex items-center">
+      <motion.span
+        className="inline-flex items-center"
+        initial={{ y: "108%" }}
+        animate={{ y: "0%" }}
+        transition={{ duration: 1.1, delay, ease: EASE_OUT }}
+      >
+        {children}
+      </motion.span>
+    </span>
+  );
+}
 
 export default function AboutCard({
   about,
@@ -43,283 +194,185 @@ export default function AboutCard({
   customAboutEn,
   customAboutAr,
 }: AboutCardProps) {
-  const viewRef = useRef<HTMLDivElement>(null);
-  const inView = useInView(viewRef, { margin: "-10% 0px" });
-  const images = ["/1.png", "/2.png", "/3.png", "/4.png", "/5.png"];
-  const [image, setImage] = useState(images[0]);
+  const sectionRef = useRef<HTMLElement>(null);
+  const avatarRef = useRef<HTMLSpanElement>(null);
+  const avatarInView = useInView(avatarRef);
+  const [avatar, setAvatar] = useState(0);
   const { t, i18n } = useTranslation();
-  const titles = t("about.titleCycle", { returnObjects: true }) as string[];
-  const sequence = titles.flatMap((s, i) => [s, i === 0 ? 2500 : 2000]);
+  const isRtl = i18n.language === "ar";
+  const roles = t("about.titleCycle", { returnObjects: true }) as string[];
 
+  // The avatar only cycles while visible, and a click advances it by hand.
   useEffect(() => {
-    if (!inView) return;
-    const interval = setInterval(() => {
-      setImage(images[Math.floor(Math.random() * images.length)]);
-    }, 3500);
-    return () => clearInterval(interval);
-  }, [inView]);
+    if (!avatarInView) return;
+    const id = setInterval(() => setAvatar((n) => (n + 1) % AVATARS.length), 3800);
+    return () => clearInterval(id);
+  }, [avatarInView]);
 
-  const nameStr = t("about.name");
-  const nameWords = nameStr.split(" ");
+  // Scrolling away: the copy lifts and dims while the line stays put, which
+  // gives the hero a sense of depth without a single extra element.
+  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end start"] });
+  const copyY = useTransform(scrollYProgress, [0, 1], [0, -90]);
+  const copyOpacity = useTransform(scrollYProgress, [0, 0.75], [1, 0]);
+
+  const [first, ...rest] = t("about.name").split(" ");
+  const bioText = isRtl ? customAboutAr || t(about) : customAboutEn || t(about);
 
   const socials = [
-    { href: XLink, Icon: FaSquareXTwitter, label: "X / Twitter" },
     { href: GitHubLink, Icon: FaGithub, label: "GitHub" },
     { href: linkedLink, Icon: FaLinkedin, label: "LinkedIn" },
+    { href: XLink, Icon: FaSquareXTwitter, label: "X / Twitter" },
     { href: Email, Icon: MdEmail, label: "Email" },
   ];
 
-  // Build per-letter global index for staggered animation
-  let letterCount = 0;
-
-  const bioText = i18n.language === "ar"
-    ? (customAboutAr || t(about))
-    : (customAboutEn || t(about));
+  const fadeUp = (delay: number) => ({
+    initial: { opacity: 0, y: 18 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.8, delay, ease: EASE_OUT },
+  });
 
   return (
     <section
       id="AboutMe"
-      className="relative w-full min-h-screen flex flex-col justify-center items-center overflow-hidden"
+      ref={sectionRef}
+      className="relative w-full min-h-[100svh] flex flex-col overflow-hidden"
     >
-      {/* Background grid */}
-      <div className="absolute inset-0 hero-grid pointer-events-none" />
-
-      {/* Ambient glow orbs */}
+      {/* One soft light source, top corner, in the accent colour. */}
       <div
-        className="absolute top-1/4 -left-40 w-[480px] h-[480px] rounded-full pointer-events-none"
-        style={{
-          background: "radial-gradient(circle, rgba(255,255,255,0.04) 0%, transparent 70%)",
-          filter: "blur(60px)",
-        }}
+        className="absolute pointer-events-none -top-1/4 end-[-10%] w-[70vw] h-[70vw] max-w-[900px] max-h-[900px] rounded-full"
+        style={{ background: "radial-gradient(circle, var(--color-signal-soft) 0%, transparent 62%)" }}
       />
-      <div
-        className="absolute bottom-1/4 -right-40 w-[480px] h-[480px] rounded-full pointer-events-none"
-        style={{
-          background: "radial-gradient(circle, rgba(255,255,255,0.03) 0%, transparent 70%)",
-          filter: "blur(60px)",
-        }}
-      />
+      <CommitLine isRtl={isRtl} />
 
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-8 lg:px-16 py-28 flex flex-col lg:flex-row items-center justify-between gap-16 lg:gap-24">
-        {/* ── Left: Text ─────────────────────────────────── */}
-        <div className="flex flex-col gap-7 max-w-2xl w-full">
-          <motion.div
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-          >
-            <span className="section-label">
-              {t("about.portfolio")} · {new Date().getFullYear()}
-            </span>
-          </motion.div>
+      <motion.div
+        className="relative z-10 flex-1 w-full max-w-7xl mx-auto px-6 sm:px-10 lg:px-16 pt-32 sm:pt-36 pb-28 flex flex-col justify-center gap-10 sm:gap-14"
+        style={{ y: copyY, opacity: copyOpacity }}
+      >
+        <motion.p {...fadeUp(INTRO)} className="section-label flex items-center gap-3">
+          <span className="relative flex w-2 h-2">
+            <span className="absolute inset-0 rounded-full animate-ping opacity-60" style={{ background: "var(--color-signal)" }} />
+            <span className="relative w-2 h-2 rounded-full" style={{ background: "var(--color-signal)" }} />
+          </span>
+          <span>{t("about.eyebrow")}</span>
+          <span aria-hidden style={{ opacity: 0.5 }}>/</span>
+          <span>{t("about.location")}</span>
+        </motion.p>
 
-          {/* Name animation */}
-          <motion.h1
-            className="text-4xl sm:text-6xl lg:text-7xl font-bold leading-tight tracking-tight"
-            style={{ fontFamily: "var(--font-display)" }}
-            initial="hidden"
-            animate="visible"
-          >
-            {i18n.language === "ar" ? (
-              nameWords.map((word, wIdx) => (
-                <motion.span
-                  key={wIdx}
-                  className="inline-block whitespace-nowrap"
-                  style={{ marginInlineEnd: wIdx < nameWords.length - 1 ? "0.3em" : undefined }}
-                  variants={letterVariants}
-                  custom={wIdx * 4}
-                >
-                  {word}
-                </motion.span>
-              ))
-            ) : (
-              nameWords.map((word, wIdx) => {
-                const wordStart = letterCount;
-                letterCount += word.length + 1;
-                return (
-                  <span
-                    key={wIdx}
-                    className="inline-block whitespace-nowrap"
-                    style={{ marginInlineEnd: wIdx < nameWords.length - 1 ? "0.3em" : undefined }}
-                  >
-                    {word.split("").map((char, cIdx) => (
-                      <motion.span
-                        key={cIdx}
-                        custom={wordStart + cIdx}
-                        variants={letterVariants}
-                        className="inline-block"
-                      >
-                        {char}
-                      </motion.span>
-                    ))}
-                  </span>
-                );
-              })
-            )}
-          </motion.h1>
+        <h1 className="hero-name" aria-label={t("about.name")}>
+          <span className="block" aria-hidden>
+            <MaskWord delay={INTRO + 0.05}>{first}</MaskWord>
+          </span>
+          <span className="flex items-center gap-[0.18em]" aria-hidden>
+            <MaskWord delay={INTRO + 0.15}>{rest.join(" ")}</MaskWord>
+            {/* Not masked: the accent ring sits outside the box and a mask
+                would shave it. It pops in on its own instead. */}
+            <motion.span
+              className="inline-flex"
+              initial={{ scale: 0, rotate: -40 }}
+              animate={{ scale: 1, rotate: 0 }}
+              transition={{ type: "spring", duration: 0.9, bounce: 0.35, delay: INTRO + 0.55 }}
+            >
+              <button
+                type="button"
+                onClick={() => setAvatar((n) => (n + 1) % AVATARS.length)}
+                className="hero-avatar"
+                aria-label="Change avatar"
+                tabIndex={-1}
+              >
+                <span ref={avatarRef} className="absolute inset-0">
+                  <AnimatePresence initial={false}>
+                    <motion.img
+                      key={avatar}
+                      src={AVATARS[avatar]}
+                      alt=""
+                      className="absolute inset-0 w-full h-full object-cover"
+                      initial={{ opacity: 0, scale: 1.15, rotate: -6 }}
+                      animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                      exit={{ opacity: 0, scale: 0.9 }}
+                      transition={{ duration: 0.6, ease: EASE_OUT }}
+                    />
+                  </AnimatePresence>
+                </span>
+              </button>
+            </motion.span>
+          </span>
+        </h1>
 
-          {/* Role cycling */}
-          <motion.div
-            initial={{ opacity: 0, x: -16 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.9, duration: 0.5 }}
-            className="text-2xl sm:text-3xl font-semibold"
+        <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
+          <motion.p
+            {...fadeUp(INTRO + 0.6)}
+            className="lg:col-span-5 text-2xl sm:text-3xl font-medium leading-snug"
             style={{ fontFamily: "var(--font-display)", color: "var(--color-muted)" }}
           >
-            <TypeAnimation
-              key={i18n.language}
-              sequence={sequence}
-              wrapper="span"
-              cursor={true}
-              repeat={Infinity}
-            />
-          </motion.div>
-
-          {/* Bio */}
-          <motion.p
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.1, duration: 0.6 }}
-            className="text-base sm:text-lg leading-relaxed max-w-xl"
-            style={{ color: "var(--color-muted)" }}
-          >
-            {bioText}
+            <span aria-hidden style={{ color: "var(--color-signal)" }}>
+              {"/ "}
+            </span>
+            <RoleRotator roles={roles} />
           </motion.p>
 
-          {/* CTAs */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.3, duration: 0.5 }}
-            className="flex flex-col sm:flex-row items-start sm:items-center gap-5 pt-1"
-          >
-            <a
-              href={resumeLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-primary inline-flex items-center gap-2.5 px-6 py-3 rounded-full text-sm font-semibold tracking-wide"
+          <div className="lg:col-span-6 lg:col-start-7 flex flex-col gap-7">
+            <motion.p
+              {...fadeUp(INTRO + 0.7)}
+              className="text-base sm:text-lg leading-relaxed max-w-xl"
+              style={{ color: "var(--color-muted)" }}
             >
-              <FaDownload size={13} />
-              {t("about.download")}
-            </a>
+              {bioText}
+            </motion.p>
 
-            <div className="flex items-center gap-3">
-              {socials.map(({ href, Icon, label }) => (
-                <motion.a
-                  key={label}
-                  href={href}
-                  target={href.startsWith("mailto") ? undefined : "_blank"}
-                  rel="noopener noreferrer"
-                  aria-label={label}
-                  whileHover={{ scale: 1.15, y: -3 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="w-10 h-10 flex items-center justify-center rounded-full transition-all"
-                  style={{ border: "1px solid var(--color-border)", color: "var(--color-muted)" }}
-                  onMouseEnter={(e) => {
-                    (e.currentTarget as HTMLElement).style.borderColor = "var(--color-primary)";
-                    (e.currentTarget as HTMLElement).style.color = "var(--color-text)";
-                  }}
-                  onMouseLeave={(e) => {
-                    (e.currentTarget as HTMLElement).style.borderColor = "var(--color-border)";
-                    (e.currentTarget as HTMLElement).style.color = "var(--color-muted)";
-                  }}
-                >
-                  <Icon size={17} />
-                </motion.a>
-              ))}
-            </div>
-          </motion.div>
-        </div>
+            <motion.div {...fadeUp(INTRO + 0.82)} className="flex flex-wrap items-center gap-3">
+              <a
+                href="#projects"
+                className="btn-signal group inline-flex items-center gap-2.5 h-12 ps-6 pe-5 rounded-full text-sm font-semibold"
+              >
+                {t("about.ctaWork")}
+                {/* The wrapper mirrors in RTL, so the inner nudge always
+                    points "forward" without a second set of rules. */}
+                <span className="flex rtl:-scale-x-100">
+                  <FaArrowRight size={12} className="transition-transform duration-300 group-hover:translate-x-1" />
+                </span>
+              </a>
+              <a
+                href={resumeLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-ghost inline-flex items-center gap-1.5 h-12 px-5 rounded-full text-sm font-semibold"
+              >
+                {t("about.resume")}
+                <FiArrowUpRight size={15} className="rtl:-scale-x-100" />
+              </a>
 
-        {/* ── Right: Animated portrait ────────────────────── */}
-        <motion.div
-          ref={viewRef}
-          className="relative flex-shrink-0 flex items-center justify-center"
-          initial={{ opacity: 0, scale: 0.88 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.55, duration: 0.9, type: "spring", stiffness: 70 }}
-        >
-          <div className="relative w-56 h-56 sm:w-80 sm:h-80 lg:w-96 lg:h-96">
-            {/* Spinning orbit rings */}
-            <div
-              className="absolute inset-0 rounded-full"
-              style={{ border: "1.5px dashed rgba(255,255,255,0.18)", animation: "spin 14s linear infinite" }}
-            />
-            <div
-              className="absolute inset-5 rounded-full"
-              style={{ border: "1px solid rgba(255,255,255,0.08)", animation: "spin 10s linear infinite reverse" }}
-            />
+              <span className="hidden sm:block w-px h-6 mx-2" style={{ background: "var(--color-border)" }} />
 
-            {/* Portrait */}
-            <div
-              className="absolute inset-10 rounded-full overflow-hidden glow-primary"
-              style={{ background: "var(--color-surface-2)" }}
-            >
-              <AnimatePresence mode="wait">
-                <motion.img
-                  key={image}
-                  src={image}
-                  alt="Mohammed Alajmi"
-                  className="w-full h-full object-cover"
-                  initial={{ opacity: 0, scale: 1.08 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.94 }}
-                  transition={{ duration: 0.55 }}
-                />
-              </AnimatePresence>
-            </div>
-
-            {/* Floating tag: Senior Dev */}
-            <motion.div
-              className="glass absolute -bottom-3 -left-5 px-4 py-2 rounded-xl text-sm flex items-center gap-2"
-              style={{ fontFamily: "var(--font-mono)" }}
-              animate={{ y: [0, -10, 0] }}
-              transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
-            >
-              <span style={{ color: "var(--color-accent)" }}>{"</>"}</span>
-              <span className="text-app font-medium whitespace-nowrap">{t("about.tags.seniorDev")}</span>
-            </motion.div>
-
-            {/* Floating tag: Full Stack */}
-            <motion.div
-              className="glass absolute -top-3 -right-5 px-4 py-2 rounded-xl text-sm flex items-center gap-2"
-              style={{ fontFamily: "var(--font-mono)" }}
-              animate={{ y: [0, 10, 0] }}
-              transition={{ duration: 3.8, repeat: Infinity, ease: "easeInOut", delay: 0.6 }}
-            >
-              <FaLayerGroup size={12} style={{ color: "var(--color-accent)" }} />
-              <span className="text-app font-medium whitespace-nowrap">{t("about.tags.fullStack")}</span>
-            </motion.div>
-
-            {/* Floating tag: Available */}
-            <motion.div
-              className="glass absolute top-1/2 -right-20 px-3 py-1.5 rounded-xl text-xs hidden lg:flex items-center gap-1.5"
-              style={{ fontFamily: "var(--font-mono)", transform: "translateY(-50%)" }}
-              animate={{ x: [0, 6, 0] }}
-              transition={{ duration: 4, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-            >
-              <span className="w-2 h-2 rounded-full bg-white inline-block opacity-80" />
-              <span className="text-app">{t("about.tags.available")}</span>
+              <div className="flex items-center gap-1">
+                {socials.map(({ href, Icon, label }) => (
+                  <a
+                    key={label}
+                    href={href}
+                    target={href.startsWith("mailto") ? undefined : "_blank"}
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    className="hero-social w-10 h-10 flex items-center justify-center rounded-full"
+                  >
+                    <Icon size={17} />
+                  </a>
+                ))}
+              </div>
             </motion.div>
           </div>
-        </motion.div>
-      </div>
+        </div>
+      </motion.div>
 
-      {/* Scroll cue */}
+      {/* Scroll cue: a hairline that keeps dripping downward. */}
       <motion.div
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
+        className="absolute bottom-8 inset-x-0 mx-auto w-fit flex flex-col items-center gap-3 z-10"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 2.2, duration: 0.6 }}
+        transition={{ delay: INTRO + 1.6, duration: 0.8 }}
       >
         <span className="section-label">{t("about.scroll")}</span>
-        <motion.div
-          animate={{ y: [0, 7, 0] }}
-          transition={{ duration: 1.4, repeat: Infinity, ease: "easeInOut" }}
-          style={{ color: "var(--color-muted)" }}
-        >
-          <FaChevronDown size={13} />
-        </motion.div>
+        <span className="relative block w-px h-10 overflow-hidden" style={{ background: "var(--color-border)" }}>
+          <span className="scroll-drip absolute inset-x-0 top-0 h-1/2" style={{ background: "var(--color-text)" }} />
+        </span>
       </motion.div>
     </section>
   );

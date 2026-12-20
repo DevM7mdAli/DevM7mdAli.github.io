@@ -9,7 +9,7 @@ import CategoriesManager from "../../components/admin/CategoriesManager";
 import SkillsManager from "../../components/admin/SkillsManager";
 import ProfileManager from "../../components/admin/ProfileManager";
 import { FaFolderOpen, FaBriefcase, FaUserCog, FaSpinner, FaFolder, FaLayerGroup } from "react-icons/fa";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 
 export default function AdminDashboard() {
   const { user, loading, isAuthenticated } = useAdminAuth();

@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { forwardRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
+import { Reveal } from "../../motion/Reveal";
 import { FaChevronDown, FaArrowRight } from "react-icons/fa";
 import { fetchExperiences, type Locale, type Experience } from "../../lib/supabase";
 import { formatMonthYear } from "../../utils/date";
@@ -10,11 +11,17 @@ import CompanyLogo from "./CompanyLogo";
 
 const PAGE_SIZE = 3;
 
-function ExperienceCard({ exp, index, locale }: { exp: Experience; index: number; locale: string }) {
+// forwardRef: AnimatePresence's popLayout mode measures each exiting card
+// through a ref, which a plain function component would drop.
+const ExperienceCard = forwardRef<
+  HTMLDivElement,
+  { exp: Experience; index: number; locale: string }
+>(function ExperienceCard({ exp, index, locale }, ref) {
   const { t } = useTranslation();
 
   return (
     <motion.div
+      ref={ref}
       className="relative flex gap-5 sm:gap-8"
       initial={{ opacity: 0, x: -20 }}
       animate={{ opacity: 1, x: 0 }}
@@ -104,7 +111,7 @@ function ExperienceCard({ exp, index, locale }: { exp: Experience; index: number
       </div>
     </motion.div>
   );
-}
+});
 
 export default function ExperienceSection() {
   const { t, i18n } = useTranslation();
@@ -121,13 +128,9 @@ export default function ExperienceSection() {
   const hasMore = visible < experiences.length;
 
   return (
-    <motion.section
+    <Reveal as="section"
       id="experience"
       className="w-full flex flex-col gap-10"
-      initial={{ opacity: 0, y: 48 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.75, type: "spring", stiffness: 75 }}
-      viewport={{ once: true, margin: "-8%" }}
     >
       {/* Header */}
       <div className="text-center flex flex-col gap-3">
@@ -250,6 +253,6 @@ export default function ExperienceSection() {
           )}
         </div>
       )}
-    </motion.section>
+    </Reveal>
   );
 }

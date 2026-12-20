@@ -6,7 +6,7 @@ import {
   useTransform,
   useReducedMotion,
   type MotionValue,
-} from "framer-motion";
+} from "motion/react";
 import { useTranslation } from "react-i18next";
 import {
   FaArrowRight,

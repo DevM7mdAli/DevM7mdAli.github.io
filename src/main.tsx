@@ -2,6 +2,7 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import { ThemeProvider } from "@material-tailwind/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MotionConfig } from "motion/react";
 import App from "./App";
 import "./index.css";
 import i18n from "./i18n/index";
@@ -31,7 +32,11 @@ function RootProviders() {
   return (
     <ThemeProvider>
       <QueryClientProvider client={queryClient}>
-        <App />
+        {/* "user": honour the OS reduced-motion setting site-wide. Transforms
+            are skipped while opacity still fades, so nothing pops in raw. */}
+        <MotionConfig reducedMotion="user">
+          <App />
+        </MotionConfig>
       </QueryClientProvider>
     </ThemeProvider>
   );

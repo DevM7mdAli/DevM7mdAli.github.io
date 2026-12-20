@@ -3,6 +3,10 @@
 html {
   scroll-behavior: smooth;
 }
+/* Lenis owns the easing once it mounts; native smooth scroll would fight it. */
+html.lenis {
+  scroll-behavior: auto;
+}
 
 @tailwind base;
 @tailwind components;
@@ -36,33 +40,46 @@ html {
 
 /* ── Design tokens ─────────────────────────────────────── */
 :root {
-  --color-bg: #f5f5f5;
-  --color-surface: #ffffff;
-  --color-surface-2: #ebebeb;
-  --color-text: #0a0a0a;
-  --color-muted: #666666;
-  --color-primary: #0a0a0a;
-  --color-accent: #444444;
-  --color-border: rgba(0, 0, 0, 0.1);
+  --color-bg: #f3f2ee;
+  --color-surface: #fbfaf7;
+  --color-surface-2: #e8e6e0;
+  --color-text: #0c0c0d;
+  --color-muted: #5f6066;
+  --color-primary: #0c0c0d;
+  --color-accent: #3d3e42;
+  --color-border: rgba(12, 12, 13, 0.1);
   --color-glow: rgba(0, 0, 0, 0.06);
   --logo-filter: brightness(0);
-  --nav-scrolled-bg: rgba(245, 245, 245, 0.92);
-  --nav-scrolled-border: rgba(0, 0, 0, 0.07);
+  --nav-scrolled-bg: rgba(251, 250, 247, 0.78);
+  --nav-scrolled-border: rgba(12, 12, 13, 0.08);
+
+  /* The one accent. Darker on paper so it still reads as text (4.5:1). */
+  --color-signal: #c13f15;
+  --color-signal-soft: rgba(193, 63, 21, 0.12);
+  --color-on-signal: #ffffff;
+  --grain-opacity: 0.035;
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .dark {
-  --color-bg: #0a0a0a;
-  --color-surface: #141414;
-  --color-surface-2: #1e1e1e;
-  --color-text: #f0f0f0;
-  --color-muted: #888888;
-  --color-primary: #ffffff;
-  --color-accent: #bbbbbb;
-  --color-border: rgba(255, 255, 255, 0.1);
+  --color-bg: #08090b;
+  --color-surface: #111216;
+  --color-surface-2: #1a1c21;
+  --color-text: #eceae6;
+  --color-muted: #8b8d94;
+  --color-primary: #f4f2ee;
+  --color-accent: #b9b8b4;
+  --color-border: rgba(255, 255, 255, 0.08);
   --color-glow: rgba(255, 255, 255, 0.05);
   --logo-filter: none;
-  --nav-scrolled-bg: rgba(10, 10, 10, 0.92);
-  --nav-scrolled-border: rgba(255, 255, 255, 0.07);
+  --nav-scrolled-bg: rgba(17, 18, 22, 0.72);
+  --nav-scrolled-border: rgba(255, 255, 255, 0.08);
+
+  --color-signal: #ff6b35;
+  --color-signal-soft: rgba(255, 107, 53, 0.14);
+  --color-on-signal: #0b0b0c;
+  --grain-opacity: 0.05;
 }
 
 /* ── Base ──────────────────────────────────────────────── */
@@ -81,6 +98,24 @@ body {
   /* `clip` instead of `hidden`: overflow-x: hidden creates a scroll container
      that breaks position: sticky inside the featured projects stack. */
   overflow-x: clip;
+}
+
+/* Film grain over everything. Fixed and non-interactive, so it costs one
+   composited layer and never intercepts a click. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+::selection {
+  background: var(--color-signal);
+  color: var(--color-on-signal);
 }
 
 /* Full-bleed: breaks out of any constrained parent to span 100vw */
@@ -136,6 +171,41 @@ body {
   opacity: 0.88;
   transform: translateY(-2px);
   box-shadow: 0 8px 32px rgba(255, 255, 255, 0.08);
+}
+
+.btn-signal {
+  background: var(--color-signal);
+  color: var(--color-on-signal);
+  transition:
+    transform 0.25s var(--ease-out),
+    box-shadow 0.25s var(--ease-out),
+    filter 0.2s ease;
+  box-shadow: 0 0 0 0 var(--color-signal-soft);
+}
+.btn-signal:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 34px -6px var(--color-signal-soft), 0 0 0 6px var(--color-signal-soft);
+}
+.btn-signal:active {
+  transform: translateY(0);
+  filter: brightness(0.94);
+}
+.btn-signal:focus-visible,
+.btn-ghost:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 3px;
+}
+
+.btn-ghost {
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+.btn-ghost:hover {
+  border-color: var(--color-text);
+  background-color: var(--color-glow);
 }
 
 /* ── Cards ─────────────────────────────────────────────── */
@@ -558,6 +628,145 @@ html:not(.dark) ::-webkit-scrollbar-thumb:hover {
   color: var(--color-text);
 }
 
+/* ── Hero ────────────────────────────────────────────── */
+.hero-name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(3.6rem, 12.4vw, 11.5rem);
+  line-height: 0.9;
+  letter-spacing: calc(-0.045em * var(--tracking-scale));
+  color: var(--color-text);
+}
+/* Arabic needs room above and below the baseline for its letterforms. */
+[dir="rtl"] .hero-name {
+  line-height: 1.18;
+  font-size: clamp(3.4rem, 11vw, 10rem);
+}
+/* The clip box each word rises out of. The bottom padding keeps descenders
+   (the "j" in Alajmi) from being shaved off by the mask. */
+.hero-mask {
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+/* Arabic dots and tails hang much lower than Latin descenders. */
+[dir="rtl"] .hero-mask {
+  padding-bottom: 0.3em;
+  margin-bottom: -0.3em;
+}
+.hero-avatar {
+  position: relative;
+  display: inline-block;
+  width: 0.78em;
+  height: 0.78em;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 0 0 0.06em var(--color-bg), 0 0 0 calc(0.06em + 1px) var(--color-signal);
+  cursor: pointer;
+  transition: transform 0.4s var(--ease-out);
+}
+.hero-avatar:hover {
+  transform: rotate(-8deg) scale(1.05);
+}
+html:not(.dark) .hero-line-glow {
+  opacity: 0.18;
+}
+.hero-social {
+  color: var(--color-muted);
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+.hero-social:hover {
+  color: var(--color-text);
+  background: var(--color-surface-2);
+}
+.hero-social:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 2px;
+}
+.scroll-drip {
+  animation: scrollDrip 2s var(--ease-out) infinite;
+}
+@keyframes scrollDrip {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(200%);
+  }
+}
+
+/* ── Nav pill ──────────────────────────────────────────── */
+/* Transparent bar at the top of the page; once scrolled it becomes a floating
+   glass pill. motion animates the width and offset, CSS animates the skin. */
+.nav-shell {
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  transition:
+    background-color 0.45s var(--ease-out),
+    border-color 0.45s var(--ease-out),
+    box-shadow 0.45s var(--ease-out),
+    backdrop-filter 0.45s var(--ease-out);
+}
+.nav-shell.is-compact {
+  background: var(--nav-scrolled-bg);
+  border-color: var(--nav-scrolled-border);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: 0 12px 40px -12px rgba(0, 0, 0, 0.35);
+}
+html:not(.dark) .nav-shell.is-compact {
+  box-shadow: 0 12px 32px -14px rgba(0, 0, 0, 0.18);
+}
+.nav-pill-link {
+  color: var(--color-muted);
+  transition: color 0.2s ease;
+}
+.nav-pill-link:hover,
+.nav-pill-link[data-active] {
+  color: var(--color-text);
+}
+.nav-pill-link:focus-visible,
+.nav-icon-btn:focus-visible,
+.nav-sheet-link:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 2px;
+  border-radius: 999px;
+}
+.nav-icon-btn {
+  color: var(--color-muted);
+  border: 1px solid var(--color-border);
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+.nav-icon-btn:hover {
+  color: var(--color-text);
+  border-color: var(--color-text);
+}
+.nav-sheet {
+  background: var(--nav-scrolled-bg);
+  border: 1px solid var(--nav-scrolled-border);
+  backdrop-filter: blur(22px) saturate(1.4);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.45);
+}
+.nav-sheet-link {
+  color: var(--color-muted);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+.nav-sheet-link:hover,
+.nav-sheet-link[data-active] {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+
 /* ── Reduced motion ────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   .card-press:hover .card-zoom,
@@ -569,7 +778,11 @@ html:not(.dark) ::-webkit-scrollbar-thumb:hover {
     transform: scaleX(-1);
   }
   .carousel-track,
-  .carousel-track-r {
+  .carousel-track-r,
+  .scroll-drip {
     animation: none;
+  }
+  .hero-avatar:hover {
+    transform: none;
   }
 }

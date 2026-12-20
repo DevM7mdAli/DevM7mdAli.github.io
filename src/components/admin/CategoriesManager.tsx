@@ -17,7 +17,7 @@ import {
   FaTimes,
   FaFolder,
 } from "react-icons/fa";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
 
 export default function CategoriesManager() {
   const queryClient = useQueryClient();

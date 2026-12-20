@@ -47,6 +47,7 @@ import ExperienceDetail from "./pages/ExperienceDetail";
 import ProjectIndex from "./pages/ProjectIndex";
 import ProjectDetail from "./pages/ProjectDetail";
 import { useProfile } from "./hooks/useProfile";
+import { useSmoothScroll } from "./hooks/useSmoothScroll";
 
 function SectionDivider() {
   return (
@@ -78,6 +79,7 @@ function App() {
 
 function HolderElement() {
   const profile = useProfile();
+  useSmoothScroll();
 
   return (
     <div

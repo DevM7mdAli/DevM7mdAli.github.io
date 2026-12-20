@@ -28,7 +28,7 @@ import {
   FaEyeSlash,
   FaGripVertical,
 } from "react-icons/fa";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
 import { DragDropProvider } from "@dnd-kit/react";
 import { move } from "@dnd-kit/helpers";
 import { isSortable } from "@dnd-kit/react/sortable";
