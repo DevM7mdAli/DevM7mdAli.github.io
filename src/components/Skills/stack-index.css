@@ -1,0 +1,485 @@
+/* ── Skills: the stack index ───────────────────────────── */
+/* The typographic rendering of the stack (no WebGL, or reduced motion). A
+   type specimen: each layer is a commit on the site's hairline, each tool is
+   set at a size that follows how many shipped projects used it. It follows
+   the page theme, unlike the 3D stage which is a night scene in both. */
+.si {
+  /* Tool size = min + range * w, where w = sqrt(projects / max) in [0, 1]. */
+  --si-min: clamp(1rem, 0.62rem + 1.2vw, 1.375rem);
+  --si-range: clamp(1.1rem, 0.4rem + 2.4vw, 2.125rem);
+  --si-tried: clamp(0.85rem, 0.7rem + 0.45vw, 1.125rem);
+  --si-label-w: 13.5rem;
+  --si-dot: 11px;
+  --si-dim: 0.16;
+  --si-tried-color: color-mix(in srgb, var(--color-muted) 72%, var(--color-bg));
+  margin-top: 3rem;
+  position: relative;
+}
+@media (min-width: 640px) {
+  .si {
+    margin-top: 4rem;
+  }
+}
+@media (min-width: 1024px) {
+  .si {
+    --si-label-w: 15rem;
+  }
+}
+html:not(.dark) .si {
+  --si-dim: 0.2;
+}
+
+/* ── Legend ── */
+.si-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  margin-bottom: 2.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: calc(0.14em * var(--tracking-scale));
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+@media (min-width: 768px) {
+  .si-key {
+    padding-inline-start: calc(var(--si-label-w) + 2rem);
+  }
+}
+.si-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1.75rem;
+  margin: 0;
+}
+.si-legend-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+.si-legend-glyph {
+  font-family: var(--font-display);
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--color-text);
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.si-legend-glyph.is-large {
+  font-size: 1.6rem;
+}
+.si-legend-glyph.is-small {
+  font-size: 0.95rem;
+  color: var(--si-tried-color);
+}
+.si-legend-glyph sup {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--color-muted);
+  margin-inline-start: 0.25em;
+  vertical-align: top;
+  position: relative;
+  top: 0.1em;
+}
+/* The three hints share one grid cell, so swapping between them (pointer,
+   touch, keyboard) never changes the strip's height. */
+.si-hint {
+  display: grid;
+  margin: 0;
+  opacity: 0.8;
+}
+.si-hint > span {
+  grid-area: 1 / 1;
+}
+.si-hint-tap,
+.si-hint-keys {
+  visibility: hidden;
+}
+@media not all and (hover: hover) {
+  .si-hint-hover {
+    visibility: hidden;
+  }
+  .si-hint-tap {
+    visibility: visible;
+  }
+}
+/* Keyboard users get the keys instead, while focus is in the index. */
+.si:has(.si-tool-btn:focus-visible) .si-hint-keys {
+  visibility: visible;
+}
+.si:has(.si-tool-btn:focus-visible) .si-hint-hover,
+.si:has(.si-tool-btn:focus-visible) .si-hint-tap {
+  visibility: hidden;
+}
+
+/* Arabic in a monospace stack falls through to Vazirmatn per glyph, but the
+   spaces stay JetBrains Mono's wide ones and the words drift apart. Small
+   Arabic copy reads better in the body face, a touch larger. */
+[dir="rtl"] .si-key,
+[dir="rtl"] .si-label {
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+}
+
+/* ── Layers ── */
+.si-layers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.si-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 1rem;
+  padding: 1.5rem 0 1.65rem;
+}
+@media (min-width: 768px) {
+  .si-row {
+    grid-template-columns: var(--si-label-w) minmax(0, 1fr);
+    column-gap: 2rem;
+    row-gap: 0;
+    padding: 1.9rem 0 2.15rem;
+  }
+}
+
+/* The hairline each layer starts on, and its commit dot. */
+.si-rule,
+.si-end::before {
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  height: 1px;
+  background: var(--color-border);
+}
+.si-rule {
+  transform-origin: left;
+}
+[dir="rtl"] .si-rule {
+  transform-origin: right;
+}
+html:not(.dark) .si-rule,
+html:not(.dark) .si-end::before {
+  background: rgba(12, 12, 13, 0.13);
+}
+.si-dot {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--si-dot) / -2);
+  inset-inline-start: 0;
+  width: var(--si-dot);
+  height: var(--si-dot);
+  border-radius: 999px;
+  background: var(--color-bg);
+  border: 1.5px solid var(--color-signal);
+  transition:
+    background-color 0.3s var(--ease-out),
+    box-shadow 0.3s var(--ease-out);
+}
+.si-row[data-lit] .si-dot {
+  background: var(--color-signal);
+  box-shadow: 0 0 0 4px var(--color-signal-soft);
+}
+/* The stack ends on an open commit, as the timeline does. */
+.si-end {
+  position: relative;
+  height: var(--si-dot);
+}
+.si-end::before {
+  content: "";
+}
+.si-dot.is-open {
+  border-style: dashed;
+  border-color: var(--color-muted);
+}
+
+/* ── Label column ── */
+.si-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  line-height: 1.5;
+}
+@media (min-width: 768px) {
+  .si-label {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 0.6rem;
+    padding-top: 0.85rem;
+  }
+}
+.si-label-name {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.85em;
+  letter-spacing: calc(0.22em * var(--tracking-scale));
+  text-transform: uppercase;
+  color: var(--color-text);
+}
+.si-label-index {
+  color: var(--color-signal);
+  letter-spacing: calc(0.1em * var(--tracking-scale));
+}
+.si-label-meta {
+  letter-spacing: calc(0.06em * var(--tracking-scale));
+  color: var(--color-muted);
+}
+
+/* ── Tools ── */
+.si-tools {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: clamp(1.1rem, 0.5rem + 1.8vw, 2.1rem);
+  row-gap: 0.3rem;
+  min-width: 0;
+}
+.si-tool {
+  max-width: 100%;
+  font-size: calc(var(--si-min) + var(--si-range) * var(--w, 0.3));
+  transition: opacity 0.2s ease;
+}
+.si-tool[data-tried] {
+  font-size: var(--si-tried);
+}
+.si[data-focus] .si-tool {
+  opacity: var(--si-dim);
+}
+.si[data-focus] .si-tool[data-on],
+.si[data-focus] .si-tool[data-lit] {
+  opacity: 1;
+}
+
+.si-tool-btn {
+  position: relative;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-family: var(--font-display);
+  font-weight: 500;
+  line-height: 1.08;
+  /* Tool names are Latin brand names, so the specimen keeps its tracking in
+     both locales; only a name in Arabic script drops it (it would break the
+     joins). */
+  letter-spacing: -0.03em;
+  text-align: start;
+  cursor: pointer;
+  border-radius: 0.12em;
+  -webkit-tap-highlight-color: transparent;
+}
+.si-tool[data-arabic] .si-tool-btn {
+  letter-spacing: 0;
+}
+.si-tool[data-tried] .si-tool-btn {
+  color: var(--si-tried-color);
+  font-weight: 400;
+}
+.si-tool-btn:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 0.12em;
+}
+/* The underline the active tool is struck with: chrome, drawn from the start. */
+.si-tool-btn::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -0.06em;
+  height: 2px;
+  background: var(--signal-fill, var(--color-signal));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s var(--ease-out);
+}
+[dir="rtl"] .si-tool-btn::after {
+  transform-origin: right;
+}
+.si-tool[data-on] .si-tool-btn::after {
+  transform: scaleX(1);
+}
+
+.si-tool-face {
+  display: inline-block;
+  max-width: 100%;
+  unicode-bidi: isolate;
+}
+.si-tool-name {
+  overflow-wrap: anywhere;
+}
+.si-tool-count {
+  display: inline-block;
+  margin-inline-start: 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--color-muted);
+  vertical-align: top;
+  position: relative;
+  top: 0.35em;
+}
+.si-tool[data-on] .si-tool-count,
+.si-tool[data-lit] .si-tool-count {
+  color: var(--color-signal);
+}
+
+/* ── Detail panel ── */
+.si-panel-slot {
+  min-width: 0;
+}
+@media (min-width: 768px) {
+  .si-panel-slot {
+    grid-column: 2;
+  }
+}
+.si-panel-clip {
+  overflow: hidden;
+}
+.si-panel {
+  /* Spacing lives inside the clip so the height animation includes it. */
+  margin-top: 1.25rem;
+  display: grid;
+  gap: 1rem;
+  padding: 1.1rem 1.1rem 1.2rem;
+  border-radius: 1.1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+@media (min-width: 1024px) {
+  .si-panel {
+    margin-top: 1.5rem;
+    grid-template-columns: minmax(10rem, 13rem) minmax(0, 1fr);
+    gap: 1.5rem;
+    padding: 1.4rem 1.5rem;
+  }
+}
+.si-panel-head {
+  min-width: 0;
+}
+.si-panel-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.35rem;
+  line-height: 1.15;
+  letter-spacing: calc(-0.02em * var(--tracking-scale));
+  color: var(--color-text);
+}
+@media (min-width: 1024px) {
+  .si-panel-title {
+    font-size: 1.6rem;
+  }
+}
+.si-panel-icon {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.55rem;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+.si-panel-count {
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.si-chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: start;
+  gap: 0.5rem;
+}
+.si-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+@media (min-width: 1024px) {
+  .si-chip {
+    font-size: 0.875rem;
+    padding: 0.5rem 0.9rem;
+  }
+}
+.si-chip[data-featured] {
+  border-color: color-mix(in srgb, var(--color-signal) 45%, transparent);
+}
+.si-chip[data-featured]::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--color-signal);
+  flex-shrink: 0;
+}
+.si-chip:hover,
+.si-chip:focus-visible {
+  border-color: var(--color-text);
+  background: var(--color-glow);
+}
+.si-chip:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 2px;
+}
+.si-chip-arrow {
+  flex-shrink: 0;
+  width: 0.9em;
+  height: 0.9em;
+  color: var(--color-muted);
+  transition: transform 0.2s var(--ease-out), color 0.2s ease;
+}
+[dir="rtl"] .si-chip-arrow {
+  transform: scaleX(-1);
+}
+.si-chip:hover .si-chip-arrow,
+.si-chip:focus-visible .si-chip-arrow {
+  color: var(--color-text);
+  transform: translate(1px, -1px);
+}
+[dir="rtl"] .si-chip:hover .si-chip-arrow,
+[dir="rtl"] .si-chip:focus-visible .si-chip-arrow {
+  transform: scaleX(-1) translate(1px, -1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .si-tool-btn::after,
+  .si-chip-arrow {
+    transition: none;
+  }
+}

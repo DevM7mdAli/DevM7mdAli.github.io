@@ -1,22 +1,29 @@
+import { lazy, Suspense, useState } from "react";
+import { useReducedMotion } from "motion/react";
 import { useTranslation } from "react-i18next";
 import { Reveal } from "../../motion/Reveal";
 import SectionHeader from "../SectionHeader";
-import SkillsCarousel from "./SkillsCarousel";
-import SkillStats from "./SkillStats";
-import { useSkillRows } from "../../hooks/useSkills";
-import "./skills.css";
+import { useStackModel } from "./stack/useStackModel";
+import StackIndex from "./StackIndex";
+
+// three.js and the scene ship in their own chunk (shared with the project walk).
+const StackScene = lazy(() => import("./stack/StackScene"));
+
+function hasWebGL(): boolean {
+  try {
+    const c = document.createElement("canvas");
+    return !!(c.getContext("webgl2") || c.getContext("webgl"));
+  } catch {
+    return false;
+  }
+}
 
 export default function Skills() {
   const { t } = useTranslation();
-  const rows = useSkillRows();
-
-  // One figure per carousel row, labelled with that row's own name, so each
-  // number is exactly the count of the thing beside it, and adding or renaming
-  // a group in /manage flows through here without a code change.
-  const stats = [
-    ...rows.map((row) => ({ key: row.group.slug, value: row.skills.length, label: row.label })),
-    { key: "curiosity", value: null, label: t("skills.stat.curiosity") },
-  ];
+  const model = useStackModel();
+  const reduce = useReducedMotion();
+  const [webgl] = useState(hasWebGL);
+  const use3d = webgl && !reduce;
 
   return (
     <section id="Skills" className="w-full" aria-labelledby="skills-title">
@@ -31,11 +38,14 @@ export default function Skills() {
           titleMuted={t("skills.title2")}
           subtitle={t("skills.desc")}
         />
-
-        <SkillStats stats={stats} />
-
-        <SkillsCarousel rows={rows} />
       </Reveal>
+      {use3d ? (
+        <Suspense fallback={<div className="stack-placeholder full-bleed" aria-hidden />}>
+          <StackScene model={model} />
+        </Suspense>
+      ) : (
+        <StackIndex model={model} />
+      )}
     </section>
   );
 }

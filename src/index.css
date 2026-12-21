@@ -650,6 +650,14 @@ html.has-custom-cursor :is(input[type="checkbox"], input[type="radio"], input[ty
   line-height: 1.65;
 }
 
+/* ── Skills stack ──────────────────────────────────────── */
+/* Holds the 3D stage's exact height while its chunk loads, so the page doesn't
+   jump when it arrives. Keep in step with .stack-stage in stack/stack.css. */
+.stack-placeholder {
+  height: clamp(560px, 92svh, 920px);
+  background: #08090b;
+}
+
 /* ── Project walk ──────────────────────────────────────── */
 /* The walk is a night scene in both themes (like a cinema in a bright
    building), so the stage pins the dark tokens for everything inside it. */

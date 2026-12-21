@@ -30,18 +30,29 @@
   },
   "skills": {
     "label": "What I Use",
-    "title1": "A Toolkit I've",
-    "title2": "Built Over Time",
-    "desc": "I care about getting the details right, from clean interfaces to APIs that hold up once real people are using them.",
-    "stat": {
-      "curiosity": "Curiosity"
+    "title1": "The stack,",
+    "title2": "every project a thread.",
+    "desc": "Six layers, from the screen down to the language. Every line of light is a project I shipped, running through the tools it was built with.",
+    "layer": {
+      "interface": "Interface",
+      "mobile": "Mobile",
+      "services": "Services",
+      "data": "Data",
+      "tooling": "Tooling & AI",
+      "languages": "Languages"
     },
-    "statsLabel": "Toolkit in numbers",
-    "row": {
-      "languages": "Languages & Markup",
-      "frameworks": "Frameworks & Mobile",
-      "data": "Tools & Databases"
-    }
+    "layerMeta": "{{tools}} tools · {{uses}} uses",
+    "shippedIn_zero": "Not in a shipped project yet",
+    "shippedIn_one": "Shipped in 1 project",
+    "shippedIn_other": "Shipped in {{count}} projects",
+    "thread": "Project thread",
+    "legendShipped": "Size follows projects shipped",
+    "legendTried": "Tried, not shipped yet",
+    "listLabel": "Tools by stack layer",
+    "hintHover": "Hover a tool to see where it shipped",
+    "hintTap": "Tap a tool to see where it shipped",
+    "openProject": "Open {{name}}",
+    "hintKeys": "← → between tools · Tab to projects"
   },
   "projects": {
     "label": "Selected Work",
