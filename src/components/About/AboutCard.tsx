@@ -45,6 +45,7 @@ const LINE_PATH =
 // only turns inward below the CTAs, landing on the scroll cue.
 const LINE_PATH_MOBILE = "M430 40 C392 90 381 160 381 260 L381 640 C381 760 200 770 196 900";
 const COMMITS = [0.2, 0.46, 0.72];
+const GLOW_LAYERS = ["hero-glow-wide", "hero-glow-mid", "hero-glow-near"];
 
 function useIsNarrow() {
   // Any portrait screen (phones, upright tablets): the wide route would be
@@ -109,23 +110,15 @@ function CommitLine({ isRtl }: { isRtl: boolean }) {
       aria-hidden
       style={{ transform: isRtl ? "scaleX(-1)" : undefined }}
     >
-      <defs>
-        <filter id="commit-glow" x="-20%" y="-20%" width="140%" height="140%">
-          <feGaussianBlur stdDeviation="6" />
-        </filter>
-      </defs>
       {/* Ghost track: where the line will go. */}
       <path d={d} fill="none" stroke="var(--color-border)" strokeWidth={1} />
-      <motion.path
-        d={d}
-        fill="none"
-        stroke="var(--color-signal)"
-        strokeWidth={6}
-        opacity={0.35}
-        filter="url(#commit-glow)"
-        className="hero-line-glow"
-        style={{ pathLength: progress }}
-      />
+      {/* Glow: faint wide strokes instead of an SVG blur filter. The stroke
+          changes every frame while it draws, and Safari re-runs a blur over
+          the whole hero each time (16 fps on Retina); plain strokes cost no
+          more than the line itself. */}
+      {GLOW_LAYERS.map((layer) => (
+        <motion.path key={layer} d={d} className={`hero-glow ${layer}`} style={{ pathLength: progress }} />
+      ))}
       <motion.path
         d={d}
         fill="none"

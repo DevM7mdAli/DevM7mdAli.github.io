@@ -492,8 +492,32 @@ html:not(.dark) ::-webkit-scrollbar-thumb:hover {
 .hero-avatar:hover {
   transform: rotate(-8deg) scale(1.05);
 }
-html:not(.dark) .hero-line-glow {
-  opacity: 0.18;
+/* Hero line glow: stacked strokes, widest and faintest first. */
+.hero-glow {
+  fill: none;
+  stroke: var(--color-signal);
+  stroke-linecap: round;
+}
+.hero-glow-wide {
+  stroke-width: 22px;
+  stroke-opacity: 0.03;
+}
+.hero-glow-mid {
+  stroke-width: 11px;
+  stroke-opacity: 0.06;
+}
+.hero-glow-near {
+  stroke-width: 5px;
+  stroke-opacity: 0.13;
+}
+html:not(.dark) .hero-glow-wide {
+  stroke-opacity: 0;
+}
+html:not(.dark) .hero-glow-mid {
+  stroke-opacity: 0.025;
+}
+html:not(.dark) .hero-glow-near {
+  stroke-opacity: 0.05;
 }
 .hero-social {
   color: var(--color-muted);
