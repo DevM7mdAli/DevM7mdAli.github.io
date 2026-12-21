@@ -9,7 +9,7 @@ const TEXT_FIELD = "input:not([type='checkbox']):not([type='radio']):not([type='
 type Mode = "default" | "hover" | "text";
 
 /**
- * A two-part pointer: an ember arrow that sits exactly on the mouse, and a
+ * A two-part pointer: a chrome arrow that sits exactly on the mouse, and a
  * dot that trails it on a spring and settles just behind the tip.
  *
  * Fine pointers only (mouse / trackpad); touch devices never mount it. All

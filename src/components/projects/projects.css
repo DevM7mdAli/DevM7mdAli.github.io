@@ -1,6 +1,6 @@
 /* ── Projects archive ("More projects") ───────────────────────────────────
    Scoped to this component so the shared index.css stays untouched. Every
-   value comes from the design tokens; the ember signal is the only accent. */
+   value comes from the design tokens; the chrome signal is the only accent. */
 
 /* Archive heading row: a short commit line runs into the label. */
 .archive-rule {
@@ -145,10 +145,10 @@
   color: var(--color-signal);
   opacity: 1;
 }
-/* On the light theme the pill is near-black, so the darker paper ember would
-   sink into it; borrow the bright night ember for the count. */
+/* On the light theme the pill is near-black, so the graphite accent would
+   sink into it; borrow the night chrome for the count. */
 html:not(.dark) .archive-filter-btn[aria-pressed="true"] .archive-filter-count {
-  color: #ff8a5c;
+  color: #ffffff;
 }
 
 /* ── Card ───────────────────────────────────────────────── */
@@ -181,7 +181,7 @@ html:not(.dark) .archive-card:hover {
   outline-offset: 3px;
 }
 
-/* Accent edge: an ember hairline draws across the top on hover or focus. */
+/* Accent edge: a chrome hairline draws across the top on hover or focus. */
 .archive-card-edge {
   position: absolute;
   inset-inline: 0;
@@ -248,7 +248,7 @@ html:not(.dark) .archive-card:hover {
   }
 }
 
-/* Featured badge: glass chip, ember ring. Sits on top of any cover. */
+/* Featured badge: glass chip, chrome ring. Sits on top of any cover. */
 .archive-badge {
   display: inline-flex;
   align-items: center;
@@ -262,7 +262,7 @@ html:not(.dark) .archive-card:hover {
   text-transform: uppercase;
   color: #f4f2ee;
   background: rgba(8, 9, 11, 0.66);
-  border: 1px solid rgba(255, 107, 53, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.4);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 }
@@ -270,7 +270,7 @@ html:not(.dark) .archive-card:hover {
   width: 6px;
   height: 6px;
   border-radius: 999px;
-  background: #ff6b35;
+  background: linear-gradient(180deg, #ffffff 0%, #bdbdbd 100%);
 }
 
 .archive-meta {

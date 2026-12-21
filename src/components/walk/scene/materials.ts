@@ -13,7 +13,11 @@ import { PATH_X_GLSL, STATION_GAP } from "./path";
  */
 
 export const VOID = new THREE.Color("#08090b");
-export const EMBER = new THREE.Color("#ff6b35");
+/**
+ * The accent, from the DM mark: a cool chrome. Linear RGB, scaled to the same
+ * luminance (~0.32) the old chrome had, so the bloom budget below is unchanged.
+ */
+export const CHROME = new THREE.Color().setRGB(0.31, 0.32, 0.345);
 export const FOG_DENSITY = 0.022;
 
 /**
@@ -91,8 +95,8 @@ const ROUND_BOX_GLSL = /* glsl */ `
 export type LineUniforms = FogUniforms & {
   uTime: { value: number };
   /**
-   * Core colour. Overdriven (red past 1) when bloom is on so it blooms;
-   * plain ember without bloom, where overdrive would only clip to yellow.
+   * Core colour. Overdriven (past 1) when bloom is on so it blooms; just
+   * under 1 without bloom, where overdrive would only clip.
    */
   uCore: { value: THREE.Color };
   /** s up to which the line is fully lit; past it, it falls to a ghost. */
@@ -147,8 +151,8 @@ export function createLineCoreMaterial(u: LineUniforms) {
       ${LINE_SHARED_FRAG}
       uniform vec3 uCore;
       void main() {
-        // With bloom, red is overdriven and green/blue stay near the ember
-        // hue: once the display clamps, the core still reads ember, not white.
+        // With bloom the core is overdriven past the threshold; a slight
+        // blue lean keeps the clamp reading as cool chrome, not paper white.
         vec3 hot = uCore;
         // Additive light, so where it fades (fog, calm zone) it leaves the
         // floor glow behind it untouched instead of drawing a dark stroke.
@@ -176,8 +180,8 @@ export function createLineHaloMaterial(u: LineUniforms, strength: number) {
         float facing = abs(dot(normalize(vNormal), normalize(vView)));
         float a = pow(facing, 3.0) * uStrength * lineLight();
         a *= (1.0 - fogAmount(vDepth, 2.0)) * smoothstep(1.5, 7.0, vDepth);
-        vec3 ember = vec3(1.0, 0.147, 0.035);
-        gl_FragColor = vec4(ember * a, 1.0);
+        vec3 chrome = vec3(0.31, 0.32, 0.345);
+        gl_FragColor = vec4(chrome * a, 1.0);
         #include <colorspace_fragment>
       }
     `,
@@ -342,7 +346,7 @@ export function createScreenGlowMaterial(fog: FogUniforms, color: THREE.Color, a
 
 // ── Commit nodes ────────────────────────────────────────────────────────
 
-/** Camera-facing commit dot: dark core, ember ring, a pulse when parked. */
+/** Camera-facing commit dot: dark core, chrome ring, a pulse when parked. */
 export function createNodeMaterial(fog: FogUniforms, time: { value: number }) {
   const uniforms = { ...fog, uTime: time, uFocus: { value: 0 }, uSize: { value: 0.55 } };
   const material = new THREE.ShaderMaterial({
@@ -373,8 +377,8 @@ export function createNodeMaterial(fog: FogUniforms, time: { value: number }) {
         vec2 p = vUv * 2.0 - 1.0;
         float r = length(p);
         float aa = fwidth(r) * 1.5;
-        vec3 ember = vec3(1.0, 0.147, 0.035);
-        // Hero commit dot: a dark disc with an ember stroke.
+        vec3 chrome = vec3(0.31, 0.32, 0.345);
+        // Hero commit dot: a dark disc with a chrome stroke.
         float disc = 1.0 - smoothstep(0.30 - aa, 0.30 + aa, r);
         float stroke = 1.0 - smoothstep(0.06 - aa, 0.06 + aa, abs(r - 0.25));
         float inner = 1.0 - smoothstep(0.08 - aa, 0.08 + aa, r);
@@ -385,9 +389,9 @@ export function createNodeMaterial(fog: FogUniforms, time: { value: number }) {
         float halo = exp(-r * r * 9.0) * (0.35 + 0.35 * uFocus);
 
         vec3 inside = vec3(0.03, 0.032, 0.036);
-        inside = mix(inside, ember * (3.0 + 2.5 * uFocus), stroke);
-        inside = mix(inside, ember * 2.4 * uFocus + vec3(0.02), inner);
-        vec3 outside = ember * 1.6;
+        inside = mix(inside, chrome * (3.0 + 2.5 * uFocus), stroke);
+        inside = mix(inside, chrome * 2.4 * uFocus + vec3(0.02), inner);
+        vec3 outside = chrome * 1.6;
         float aOut = max(halo, ring * 0.8);
         vec3 col = mix(outside, inside, disc);
         float a = mix(aOut, 1.0, disc);
@@ -463,13 +467,13 @@ export function createFloorMaterial(fog: FogUniforms, mirror: number) {
         float grid = 1.0 - min(min(g.x, g.y), 1.0);
         vec3 col = vec3(0.6, 0.62, 0.66) * grid * 0.022;
 
-        // Ember light spilling from the line onto the floor.
+        // Chrome light spilling from the line onto the floor.
         float s = -xz.y / ${STATION_GAP.toFixed(1)};
         float dx = xz.x - pathX(s, uMirror);
-        vec3 ember = vec3(1.0, 0.147, 0.035);
+        vec3 chrome = vec3(0.31, 0.32, 0.345);
         float calm = calmFactor();
-        col += ember * exp(-dx * dx * 0.9) * 0.035 * calm;
-        col += ember * grid * exp(-dx * dx * 0.08) * 0.04 * calm;
+        col += chrome * exp(-dx * dx * 0.9) * 0.035 * calm;
+        col += chrome * grid * exp(-dx * dx * 0.08) * 0.04 * calm;
 
         for (int i = 0; i < MAX_POOLS; i++) {
           if (i >= uPoolCount) break;

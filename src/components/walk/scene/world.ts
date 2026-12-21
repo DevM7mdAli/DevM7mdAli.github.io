@@ -3,7 +3,7 @@ import type { WalkStation } from "../types";
 import { S_END_OVERSHOOT, S_START } from "../timeline";
 import { STATION_GAP, WalkCurve, pathForward, pathPoint, pathZ } from "./path";
 import {
-  EMBER,
+  CHROME,
   MAX_POOLS,
   createFlatMaterial,
   createFloorMaterial,
@@ -110,7 +110,7 @@ export class WalkWorld {
     this.lineUniforms = {
       ...shared.fog,
       uTime: shared.time,
-      uCore: { value: new THREE.Color(4.2, 0.3, 0.07) },
+      uCore: { value: new THREE.Color(1.05, 1.1, 1.22) },
       uHead: { value: 0 },
       uSMin: { value: sMin },
       uSRange: { value: sMax - sMin },
@@ -140,7 +140,7 @@ export class WalkWorld {
 
     // ── Faint branches in the fog, for depth ─────────────────────────
     const branchMat = this.trackMat(
-      createFlatMaterial(shared.fog, EMBER.clone().multiplyScalar(0.22)),
+      createFlatMaterial(shared.fog, CHROME.clone().multiplyScalar(0.22)),
     );
     const ghostMat = this.trackMat(
       createFlatMaterial(shared.fog, new THREE.Color(0.05, 0.055, 0.065)),
@@ -258,8 +258,8 @@ export class WalkWorld {
   /** With bloom, overdrive the core; without, a stronger halo glows instead. */
   setBloom(bloom: boolean) {
     (this.halo.uniforms.uStrength as { value: number }).value = bloom ? 0.28 : 0.42;
-    if (bloom) this.lineUniforms.uCore.value.setRGB(4.2, 0.3, 0.07);
-    else this.lineUniforms.uCore.value.setRGB(1.0, 0.16, 0.04);
+    if (bloom) this.lineUniforms.uCore.value.setRGB(1.05, 1.1, 1.22);
+    else this.lineUniforms.uCore.value.setRGB(0.86, 0.88, 0.94);
   }
 
   setTexture(i: number, tex: StationTexture | null) {

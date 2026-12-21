@@ -7,7 +7,7 @@
   border-top: 1px solid var(--color-border);
   background: var(--color-bg);
 }
-/* The same ember light as the hero, low and behind the wordmark. */
+/* The same chrome light as the hero, low and behind the wordmark. */
 .site-footer::before {
   content: "";
   position: absolute;
@@ -140,7 +140,7 @@
 [dir="rtl"] .footer-wordmark {
   padding-bottom: 0.36em;
 }
-/* The full stop is a commit dot: an ember ring sitting on the baseline. */
+/* The full stop is a commit dot: a chrome ring sitting on the baseline. */
 .footer-wordmark-dot {
   display: inline-block;
   width: 0.13em;

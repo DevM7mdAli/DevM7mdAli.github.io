@@ -21,7 +21,7 @@ import "./experience.css";
 
 const PAGE_SIZE = 3;
 
-// The ember line's tip rides this horizontal reading line: the line reaches a
+// The chrome line's tip rides this horizontal reading line: the line reaches a
 // role exactly as that role crosses ~60% of the viewport height.
 const READ_LINE = 0.62;
 
@@ -167,7 +167,7 @@ function Timeline({ experiences, locale }: { experiences: Experience[]; locale: 
 
   // ── Scroll-drawn commit line ───────────────────────────────────────────
   // Progress runs 0→1 as the rail passes the reading line, so the tip of the
-  // ember stroke always sits on that line, and each role's dot lights as the
+  // chrome stroke always sits on that line, and each role's dot lights as the
   // tip reaches it. Geometry is measured only when the layout changes; per
   // scroll frame it is plain arithmetic on scrollY, and lighting is a data
   // attribute written straight to the DOM, so scrolling never re-renders
