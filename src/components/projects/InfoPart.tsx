@@ -163,12 +163,16 @@ export default function InfoPart({
           </Link>
         )}
 
-        <p
-          className="text-sm leading-relaxed line-clamp-3 flex-1"
-          style={{ color: "var(--color-muted)" }}
-        >
-          {description}
-        </p>
+        {/* The wrapper takes the spare height. On the paragraph itself, flex-1
+            would stretch it past the clamp and show a cut-off fourth line. */}
+        <div className="flex-1">
+          <p
+            className="text-sm leading-relaxed line-clamp-3"
+            style={{ color: "var(--color-muted)" }}
+          >
+            {description}
+          </p>
+        </div>
 
         {/* Icons rather than text pills: the icon row is a fixed height no
             matter how many technologies a project uses. */}

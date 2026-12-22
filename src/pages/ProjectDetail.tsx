@@ -84,9 +84,9 @@ export default function ProjectDetail() {
           )}
         </header>
 
-        {/* Cover */}
+        {/* Cover: 16:10, the same shape as the archive cards and the cover art */}
         <div
-          className="relative overflow-hidden rounded-2xl aspect-video flex items-center justify-center"
+          className="relative overflow-hidden rounded-2xl aspect-[16/10] flex items-center justify-center"
           style={{ background: "var(--color-surface-2)", border: "1px solid var(--color-border)" }}
         >
           {coverImage && !imgFailed ? (
