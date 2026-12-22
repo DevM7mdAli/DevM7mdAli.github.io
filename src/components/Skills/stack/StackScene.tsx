@@ -55,6 +55,8 @@ function useNear(ref: React.RefObject<HTMLElement | null>, margin: string) {
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const CARD_ID = "stack-card";
+/** Tools named in the tour caption; the thread itself shows them all. */
+const CAPTION_TOOLS = 5;
 /** Pick radius around a node, in CSS px. Fingers get more room. */
 const PICK_MOUSE = 28;
 const PICK_TOUCH = 36;
@@ -444,7 +446,9 @@ export default function StackScene({ model }: StackSceneProps) {
               </p>
               <p className="stack-caption-title">{caption.title}</p>
               <p className="stack-caption-path" dir="ltr">
-                {caption.path.join("  →  ")}
+                {caption.path.slice(0, CAPTION_TOOLS).join("  →  ")}
+                {caption.path.length > CAPTION_TOOLS &&
+                  `  +${caption.path.length - CAPTION_TOOLS}`}
               </p>
             </motion.div>
           )}

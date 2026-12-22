@@ -5,9 +5,10 @@ import SkillIcon from "../Skills/SkillIcon";
 type Props = {
   skills: Skill[];
   /** `compact` = icon-only circles with a +N overflow, for cards.
-   *  `full`    = icon + name pills, everything shown, for detail pages. */
-  variant?: "compact" | "full";
-  /** compact only — how many icons before the overflow circle. */
+   *  `full`    = icon + name pills, everything shown, for detail pages.
+   *  `line`    = the same pills on one line with a +N overflow. */
+  variant?: "compact" | "full" | "line";
+  /** compact and line: how many skills before the overflow. */
   max?: number;
   size?: number;
 };
@@ -30,13 +31,15 @@ export default function SkillChips({
   const { t } = useTranslation();
   if (skills.length === 0) return null;
 
-  if (variant === "full") {
+  if (variant !== "compact") {
+    const line = variant === "line";
+    const rest = line ? skills.slice(max) : [];
     return (
-      <div className="flex flex-wrap gap-2">
-        {skills.map((skill) => (
+      <div className={line ? "flex w-max items-center gap-2" : "flex flex-wrap gap-2"}>
+        {(line ? skills.slice(0, max) : skills).map((skill) => (
           <span
             key={skill.id}
-            className="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-full"
+            className="flex items-center gap-2 ps-2 pe-3 py-1.5 rounded-full whitespace-nowrap"
             style={{
               background: "var(--color-surface-2)",
               border: "1px solid var(--color-border)",
@@ -47,6 +50,16 @@ export default function SkillChips({
             <span className="text-xs font-medium">{skill.name}</span>
           </span>
         ))}
+        {rest.length > 0 && (
+          <span
+            className="text-xs font-semibold ps-1"
+            style={{ color: "var(--color-muted)", fontFamily: "var(--font-mono)" }}
+            title={rest.map((s) => s.name).join(", ")}
+            aria-label={t("projects.moreSkills", { count: rest.length })}
+          >
+            <bdi dir="ltr">+{rest.length}</bdi>
+          </span>
+        )}
       </div>
     );
   }

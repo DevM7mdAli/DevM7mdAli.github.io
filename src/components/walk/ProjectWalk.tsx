@@ -13,6 +13,7 @@ import {
 import { FaArrowRight, FaExternalLinkAlt, FaGithub } from "react-icons/fa";
 import type { Project } from "../../lib/supabase";
 import FeaturedProjectStack, { SHOWCASE_PRESET_COLORS } from "../projects/FeaturedProjectStack";
+import SkillChips from "../projects/SkillChips";
 import { EASE_OUT } from "../../motion/tokens";
 import { useNightStage } from "../../motion/useNightStage";
 import { getLenis } from "../../hooks/useSmoothScroll";
@@ -325,7 +326,7 @@ type CopyBlockProps = {
   Line: (props: { children: React.ReactNode }) => React.ReactElement;
 };
 
-/** A station's copy: label, title, description and links. */
+/** A station's copy: label, title, description, skills and links. */
 function CopyBlock({ project, index, n, Line }: CopyBlockProps) {
   const { t } = useTranslation();
   return (
@@ -349,6 +350,17 @@ function CopyBlock({ project, index, n, Line }: CopyBlockProps) {
           <p className="text-sm sm:text-base leading-relaxed line-clamp-2" style={{ color: "var(--color-muted)" }}>
             {project.description}
           </p>
+        </Line>
+      )}
+      {project.skills.length > 0 && (
+        <Line>
+          {/* Icons alone on a phone, where a line of names wouldn't fit. */}
+          <div className="sm:hidden">
+            <SkillChips skills={project.skills} max={7} size={30} />
+          </div>
+          <div className="hidden sm:block">
+            <SkillChips skills={project.skills} variant="line" max={5} />
+          </div>
         </Line>
       )}
       <Line>

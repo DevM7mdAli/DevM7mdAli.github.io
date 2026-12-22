@@ -59,7 +59,7 @@ export type StationLayout = {
 
 type StationParts = {
   screen: ScreenUniforms;
-  glow: { uFocus: { value: number } };
+  glow: { uFocus: { value: number }; uShow: { value: number } };
   node: { uFocus: { value: number } };
   color: THREE.Color;
   pool: number;
@@ -300,6 +300,11 @@ export class WalkWorld {
       const focus = 1 - smooth(0.0, 0.6, d);
       p.screen.uFocus.value = focus;
       p.glow.uFocus.value = focus;
+      // On short windows the parked camera stands far enough back to have the
+      // previous screen in front of it. Once walked past, a screen is gone.
+      const show = 1 - smooth(0.6, 0.85, s - i);
+      p.screen.uShow.value = show;
+      p.glow.uShow.value = show;
       p.node.uFocus.value = 1 - smooth(0.05, 0.4, d);
       if (p.pool < MAX_POOLS) this.floor.uPoolStrength.value[p.pool] = 0.02 + 0.045 * focus;
     }

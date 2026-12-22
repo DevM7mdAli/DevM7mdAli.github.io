@@ -227,6 +227,8 @@ export type ScreenUniforms = FogUniforms & {
   uColor: { value: THREE.Color };
   uFocus: { value: number };
   uLoaded: { value: number };
+  /** 1 = present, 0 = gone: screens already walked past fade out. */
+  uShow: { value: number };
 };
 
 export function createScreenMaterial(fog: FogUniforms, color: THREE.Color, aspect: number) {
@@ -240,6 +242,7 @@ export function createScreenMaterial(fog: FogUniforms, color: THREE.Color, aspec
     uColor: { value: color },
     uFocus: { value: 0 },
     uLoaded: { value: 0 },
+    uShow: { value: 1 },
   };
   const material = new THREE.ShaderMaterial({
     uniforms,
@@ -255,6 +258,7 @@ export function createScreenMaterial(fog: FogUniforms, color: THREE.Color, aspec
       uniform vec3 uColor;
       uniform float uFocus;
       uniform float uLoaded;
+      uniform float uShow;
       varying vec2 vUv;
       varying float vDepth;
       void main() {
@@ -262,7 +266,7 @@ export function createScreenMaterial(fog: FogUniforms, color: THREE.Color, aspec
         vec2 half_ = vec2(uAspect * 0.5, 0.5);
         float d = sdRoundBox(p, half_, 0.045);
         float aa = fwidth(d) * 1.2;
-        float mask = 1.0 - smoothstep(-aa, aa, d);
+        float mask = (1.0 - smoothstep(-aa, aa, d)) * uShow;
         if (mask < 0.002) discard;
 
         // Image sits inside a thin dark bezel.
@@ -309,6 +313,7 @@ export function createScreenGlowMaterial(fog: FogUniforms, color: THREE.Color, a
     uAspect: { value: aspect },
     uPad: { value: pad },
     uFocus: { value: 0 },
+    uShow: { value: 1 },
   };
   const material = new THREE.ShaderMaterial({
     uniforms,
@@ -320,6 +325,7 @@ export function createScreenGlowMaterial(fog: FogUniforms, color: THREE.Color, a
       uniform float uAspect;
       uniform float uPad;
       uniform float uFocus;
+      uniform float uShow;
       varying vec2 vUv;
       varying float vDepth;
       void main() {
@@ -330,7 +336,7 @@ export function createScreenGlowMaterial(fog: FogUniforms, color: THREE.Color, a
         float d = sdRoundBox(p, vec2(uAspect * 0.5, 0.5), 0.045);
         float edge = 1.0 - smoothstep(0.0, uPad, max(d, 0.0));
         float g = edge * edge * exp(-max(d, 0.0) * 7.0);
-        g *= 0.1 + 0.22 * uFocus;
+        g *= (0.1 + 0.22 * uFocus) * uShow;
         g *= 1.0 - fogAmount(vDepth, 10.0);
         gl_FragColor = vec4(uColor * g, 1.0);
         #include <colorspace_fragment>

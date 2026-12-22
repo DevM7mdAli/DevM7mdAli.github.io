@@ -645,7 +645,8 @@ html:not(.dark) .stack-placeholder {
 .walk-title {
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: clamp(2.6rem, 7vw, 6rem);
+  /* Capped by height too, so short windows leave room for the screen above. */
+  font-size: clamp(2.6rem, min(7vw, 11svh), 6rem);
   line-height: 0.95;
   letter-spacing: calc(-0.035em * var(--tracking-scale));
   text-wrap: balance;
