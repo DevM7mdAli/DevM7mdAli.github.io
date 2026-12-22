@@ -1,0 +1,58 @@
+/*
+ * Live preview of the landing's experience timeline (src/components/Experience).
+ * It reuses the landing's own .exp-* classes and only pins them to their
+ * phone layout, because the preview column is phone-width at every viewport
+ * while the landing switches layout on viewport media queries. Everything is
+ * scoped under .cms-exp-preview, so nothing here can reach the public site.
+ */
+.cms-exp-preview.exp-timeline {
+  --pad: 1rem;
+  --when-w: 0px;
+  --rail-w: 1.5rem;
+  --dot-y: calc(var(--pad) + 0.625rem);
+}
+.cms-exp-preview .exp-row {
+  grid-template-columns: var(--rail-w) minmax(0, 1fr);
+  grid-template-areas: "node card";
+}
+.cms-exp-preview .exp-when {
+  display: none;
+}
+.cms-exp-preview .exp-meta {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0 0 0.75rem;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+}
+.cms-exp-preview .exp-body {
+  padding-inline-start: 0;
+}
+.cms-exp-preview .exp-title {
+  font-size: 1.3rem;
+}
+.cms-exp-preview .exp-list {
+  gap: 0.75rem;
+}
+/* The line runs the whole preview and fades out at both ends: the real
+   timeline continues past the neighbours shown here. */
+.cms-exp-preview .exp-rail {
+  top: 0;
+  bottom: 0;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 2rem, #000 calc(100% - 2rem), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 2rem, #000 calc(100% - 2rem), transparent);
+}
+/* Neighbours recede; the role being edited reads as the hovered card. */
+.cms-exp-preview .exp-row[data-neighbour] {
+  opacity: 0.38;
+}
+.cms-exp-preview .exp-row[data-draft] .exp-entry {
+  background: var(--color-surface);
+  border-color: var(--color-border);
+}
+.cms-exp-preview .is-placeholder {
+  color: var(--color-muted);
+  opacity: 0.6;
+}

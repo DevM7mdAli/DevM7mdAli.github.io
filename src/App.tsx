@@ -21,8 +21,24 @@ import { lazy, Suspense } from "react";
  * screens, their modals, and now a drag-and-drop library. Splitting it out
  * means that code is fetched only when /manage is actually opened.
  */
-const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
-const AdminLogin = lazy(() => import("./pages/admin/AdminLogin"));
+const ManageLayout = lazy(() => import("./manage/shell/ManageLayout"));
+const ManageLogin = lazy(() => import("./manage/shell/LoginPage"));
+const ManageNotFound = lazy(() => import("./manage/shell/NotFoundPage"));
+const ManageRouteError = lazy(() =>
+  import("./manage/shell/NotFoundPage").then((m) => ({ default: m.RouteErrorPage })),
+);
+// One chunk per CMS screen. Phase 2 replaces these files, not this table.
+const OverviewPage = lazy(() => import("./manage/resources/overview/OverviewPage"));
+const ProjectsListPage = lazy(() => import("./manage/resources/projects/ProjectsListPage"));
+const ProjectEditorPage = lazy(() => import("./manage/resources/projects/ProjectEditorPage"));
+const ExperiencesListPage = lazy(() => import("./manage/resources/experiences/ExperiencesListPage"));
+const ExperienceEditorPage = lazy(() => import("./manage/resources/experiences/ExperienceEditorPage"));
+const SkillsPage = lazy(() => import("./manage/resources/skills/SkillsPage"));
+const CategoriesPage = lazy(() => import("./manage/resources/skills/CategoriesPage"));
+const ProfilePage = lazy(() => import("./manage/resources/profile/ProfilePage"));
+// Dev-only living style guide for the CMS kit; `import.meta.env.DEV` is
+// false in production, so the route and its chunk are dropped from the build.
+const KitPage = import.meta.env.DEV ? lazy(() => import("./manage/dev/KitPage")) : null;
 
 /** Suspense boundary for every lazily loaded route (sub-pages and admin). */
 function RouteChunk({ children }: { children: React.ReactNode }) {
@@ -68,8 +84,30 @@ const router = createBrowserRouter(
       <Route path="experience/:slug" element={<RouteChunk><ExperienceDetail /></RouteChunk>} />
       <Route path="projects" element={<RouteChunk><ProjectIndex /></RouteChunk>} />
       <Route path="projects/:slug" element={<RouteChunk><ProjectDetail /></RouteChunk>} />
-      <Route path="manage" element={<RouteChunk><AdminDashboard /></RouteChunk>} />
-      <Route path="manage/login" element={<RouteChunk><AdminLogin /></RouteChunk>} />
+      {/* CMS. The layout owns the auth guard and an inner Suspense, so page
+          chunks load inside the shell. `handle.crumb` (a `cms` i18n key)
+          drives the breadcrumbs. */}
+      <Route path="manage/login" element={<RouteChunk><ManageLogin /></RouteChunk>} />
+      <Route path="manage" element={<RouteChunk><ManageLayout /></RouteChunk>}>
+        <Route errorElement={<ManageRouteError />}>
+          <Route index element={<OverviewPage />} handle={{ crumb: "common.nav.overview" }} />
+          <Route path="projects" handle={{ crumb: "common.nav.projects" }}>
+            <Route index element={<ProjectsListPage />} />
+            <Route path="new" element={<ProjectEditorPage />} handle={{ crumb: "common.crumbs.new" }} />
+            <Route path=":id" element={<ProjectEditorPage />} handle={{ crumb: "common.crumbs.edit" }} />
+          </Route>
+          <Route path="experience" handle={{ crumb: "common.nav.experience" }}>
+            <Route index element={<ExperiencesListPage />} />
+            <Route path="new" element={<ExperienceEditorPage />} handle={{ crumb: "common.crumbs.new" }} />
+            <Route path=":id" element={<ExperienceEditorPage />} handle={{ crumb: "common.crumbs.edit" }} />
+          </Route>
+          <Route path="skills" element={<SkillsPage />} handle={{ crumb: "common.nav.skills" }} />
+          <Route path="categories" element={<CategoriesPage />} handle={{ crumb: "common.nav.categories" }} />
+          <Route path="profile" element={<ProfilePage />} handle={{ crumb: "common.nav.profile" }} />
+          {KitPage && <Route path="_kit" element={<KitPage />} handle={{ crumb: "common.brand.tagline" }} />}
+          <Route path="*" element={<ManageNotFound />} />
+        </Route>
+      </Route>
     </Route>,
   ),
 );

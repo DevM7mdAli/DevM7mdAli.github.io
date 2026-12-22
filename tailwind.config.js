@@ -37,7 +37,10 @@ const mtColors = {
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   darkMode: "class",
-  content: ["./index.html", "./src/**/*.{js,jsx,ts,tsx}"],
+  // The CMS under src/manage is styled by its own sheet (see
+  // tailwind.manage.config.js), loaded only on /manage, so its classes never
+  // reach the stylesheet every public visitor downloads.
+  content: ["./index.html", "./src/**/*.{js,jsx,ts,tsx}", "!./src/manage/**"],
   theme: {
     colors: mtColors,
     fontFamily: {

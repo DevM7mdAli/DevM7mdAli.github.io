@@ -357,6 +357,18 @@ export async function fetchProfileSettings(): Promise<ProfileSettings | null> {
   return data as ProfileSettings | null;
 }
 
+/**
+ * CMS variant: throws instead of resolving null. An editor must never mistake
+ * a failed read for an empty profile, or saving would overwrite the real row
+ * with blanks. (The public site keeps the forgiving version above, which
+ * falls back to the bundled defaults.) Still resolves null when no row exists.
+ */
+export async function fetchProfileSettingsOrThrow(): Promise<ProfileSettings | null> {
+  const { data, error } = await supabase.from("profile_settings").select("*").limit(1).maybeSingle();
+  if (error) throw new Error(error.message);
+  return data as ProfileSettings | null;
+}
+
 /* ── Public queries: skills ─────────────────────────────── */
 
 /**
@@ -468,6 +480,19 @@ export type CreateProjectPayload = {
   skill_ids?: string[];
 };
 
+/**
+ * An UPDATE or DELETE that RLS filters out (expired session, signed-out tab)
+ * comes back from PostgREST as a success with zero rows. Writes ask for the
+ * affected ids back and treat "none" as a failure, so the CMS never reports
+ * "Saved" for a change that didn't happen.
+ */
+const NO_ROWS_MESSAGE =
+  "Nothing was saved: the row wasn't found or your session can't write to it. Sign in again and retry.";
+
+function expectRows(data: unknown[] | null) {
+  if (!data || data.length === 0) throw new Error(NO_ROWS_MESSAGE);
+}
+
 const SHOWCASE_MIGRATION_HINT =
   "Showcase columns aren't in Supabase yet. Run supabase/migrations/0007_featured_projects.sql in the Supabase SQL Editor, then try again.";
 
@@ -510,7 +535,7 @@ export async function createProject(payload: CreateProjectPayload) {
 export async function updateProject(id: string, payload: CreateProjectPayload) {
   const { skill_ids, ...projectData } = payload;
 
-  let { error } = await supabase.from("projects").update(projectData).eq("id", id);
+  let { data, error } = await supabase.from("projects").update(projectData).eq("id", id).select("id");
 
   if (error && isMissingShowcaseColumnError(error)) {
     const wantsShowcase =
@@ -520,10 +545,11 @@ export async function updateProject(id: string, payload: CreateProjectPayload) {
     if (wantsShowcase) throw new Error(SHOWCASE_MIGRATION_HINT);
 
     const { is_featured, showcase_image_url, showcase_color, ...baseData } = projectData;
-    ({ error } = await supabase.from("projects").update(baseData).eq("id", id));
+    ({ data, error } = await supabase.from("projects").update(baseData).eq("id", id).select("id"));
   }
 
   if (error) throw new Error(error.message);
+  expectRows(data);
 
   if (skill_ids !== undefined) {
     const { error: delErr } = await supabase
@@ -543,16 +569,18 @@ export async function updateProject(id: string, payload: CreateProjectPayload) {
 
 /** Toggle a single project's sticky-showcase flag without touching other fields. */
 export async function setProjectFeatured(id: string, is_featured: boolean) {
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("projects")
     .update({ is_featured })
-    .eq("id", id);
+    .eq("id", id)
+    .select("id");
   if (error) {
     if (isMissingShowcaseColumnError(error)) {
       throw new Error(SHOWCASE_MIGRATION_HINT);
     }
     throw new Error(error.message);
   }
+  expectRows(data);
 }
 
 /**
@@ -568,11 +596,17 @@ export async function reorderProjects(ids: string[]) {
 }
 
 export async function deleteProject(id: string) {
-  const { error } = await supabase.from("projects").delete().eq("id", id);
+  const { data, error } = await supabase.from("projects").delete().eq("id", id).select("id");
   if (error) throw new Error(error.message);
+  expectRows(data);
 }
 
 /* ── Admin CRUD: categories ─────────────────────────────── */
+
+const toCategory = (cat: any): ProjectCategory => ({
+  ...cat,
+  name: cat.name_en || cat.name_ar || cat.slug || "",
+});
 
 export async function fetchCategories(): Promise<ProjectCategory[]> {
   const { data, error } = await supabase.from("project_categories").select("*");
@@ -580,10 +614,14 @@ export async function fetchCategories(): Promise<ProjectCategory[]> {
     console.error("fetchCategories error:", error);
     return [];
   }
-  return (data ?? []).map((cat: any) => ({
-    ...cat,
-    name: cat.name_en || cat.name_ar || cat.slug || "",
-  }));
+  return (data ?? []).map(toCategory);
+}
+
+/** CMS variant: a failed read surfaces as an error, not as "0 categories". */
+export async function fetchCategoriesOrThrow(): Promise<ProjectCategory[]> {
+  const { data, error } = await supabase.from("project_categories").select("*");
+  if (error) throw new Error(error.message);
+  return (data ?? []).map(toCategory);
 }
 
 export async function createCategory(name_en: string, name_ar: string) {
@@ -655,13 +693,15 @@ export async function createExperience(payload: ExperiencePayload) {
 }
 
 export async function updateExperience(id: string, payload: ExperiencePayload) {
-  const { error } = await supabase.from("experiences").update(payload).eq("id", id);
+  const { data, error } = await supabase.from("experiences").update(payload).eq("id", id).select("id");
   if (error) throw new Error(error.message);
+  expectRows(data);
 }
 
 export async function deleteExperience(id: string) {
-  const { error } = await supabase.from("experiences").delete().eq("id", id);
+  const { data, error } = await supabase.from("experiences").delete().eq("id", id).select("id");
   if (error) throw new Error(error.message);
+  expectRows(data);
 }
 
 /* ── Admin CRUD: skills ─────────────────────────────────── */
@@ -745,11 +785,13 @@ export async function updateProfileSettings(payload: ProfileSettings) {
   if (readErr) throw new Error(readErr.message);
 
   if (existing && existing.length > 0) {
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from("profile_settings")
       .update({ ...payload, updated_at: new Date().toISOString() })
-      .eq("id", existing[0].id);
+      .eq("id", existing[0].id)
+      .select("id");
     if (error) throw new Error(error.message);
+    expectRows(data);
   } else {
     const { error } = await supabase.from("profile_settings").insert([payload]);
     if (error) throw new Error(error.message);
