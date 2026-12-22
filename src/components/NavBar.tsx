@@ -141,7 +141,7 @@ export default function NavBar() {
                   {isActive && (
                     <motion.span
                       layoutId="nav-active"
-                      className="absolute inset-0 rounded-full"
+                      className="absolute inset-0 rounded-full transition-colors duration-300"
                       style={{ background: "var(--color-surface-2)" }}
                       transition={PILL_SPRING}
                     />

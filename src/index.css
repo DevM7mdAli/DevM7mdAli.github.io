@@ -610,6 +610,10 @@ html.has-custom-cursor :is(input[type="checkbox"], input[type="radio"], input[ty
   height: clamp(560px, 92svh, 920px);
   background: #08090b;
 }
+/* Matches the panel shape useNightStage gives the real stage on paper. */
+html:not(.dark) .stack-placeholder {
+  clip-path: inset(0 3.2vw round clamp(24px, 2.8vw, 40px));
+}
 
 /* ── Project walk ──────────────────────────────────────── */
 /* The walk is a night scene in both themes (like a cinema in a bright
@@ -721,9 +725,22 @@ html.has-custom-cursor :is(input[type="checkbox"], input[type="radio"], input[ty
 html:not(.dark) .nav-shell.is-compact {
   box-shadow: 0 12px 32px -14px rgba(0, 0, 0, 0.18);
 }
+/* Over a night scene (see useNightStage) light glass goes murky grey, so the
+   pill borrows the dark theme's tokens until it is back over paper. */
+html[data-night-nav]:not(.dark) .nav-shell.is-compact {
+  --color-text: #e8e8e8;
+  --color-muted: #a3a3a8;
+  --color-border: rgba(255, 255, 255, 0.14);
+  --color-surface-2: #26282e;
+  --color-signal: #ffffff;
+  --logo-filter: none;
+  --nav-scrolled-bg: rgba(17, 18, 22, 0.72);
+  --nav-scrolled-border: rgba(255, 255, 255, 0.1);
+  --nav-sheet-bg: rgba(17, 18, 22, 0.97);
+}
 .nav-pill-link {
   color: var(--color-muted);
-  transition: color 0.2s ease;
+  transition: color 0.3s ease;
 }
 .nav-pill-link:hover,
 .nav-pill-link[data-active] {

@@ -14,6 +14,7 @@ import { FaArrowRight, FaExternalLinkAlt, FaGithub } from "react-icons/fa";
 import type { Project } from "../../lib/supabase";
 import FeaturedProjectStack, { SHOWCASE_PRESET_COLORS } from "../projects/FeaturedProjectStack";
 import { EASE_OUT } from "../../motion/tokens";
+import { useNightStage } from "../../motion/useNightStage";
 import { getLenis } from "../../hooks/useSmoothScroll";
 import {
   buildKeyframes,
@@ -102,6 +103,8 @@ function Walk({ projects }: Props) {
 
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end end"] });
 
+  const clipPath = useNightStage(sectionRef, { pinned: true });
+
   // Mount the canvas a screen early so it is warm on arrival; render frames
   // only while the stage is actually on screen.
   const near = useNear(sectionRef, "120% 0px 120% 0px");
@@ -184,7 +187,14 @@ function Walk({ projects }: Props) {
       style={{ height: `${sectionHeightVh(n, compact)}vh` }}
       aria-label={t("projects.featuredLabel")}
     >
-      <div ref={stageRef} className="walk-stage sticky top-0 h-[100svh] w-full overflow-hidden">
+      {/* The stage is as tall as the screen gets (lvh), so no strip of light
+          page shows under it when a phone's toolbar slides away; the copy keeps
+          to the height that is always visible (svh). */}
+      <motion.div
+        ref={stageRef}
+        className="walk-stage sticky top-0 h-[100lvh] w-full overflow-hidden"
+        style={{ clipPath }}
+      >
         {/* Poster: what you see until the first frame lands. */}
         <div className="absolute inset-0 walk-poster" />
 
@@ -213,7 +223,7 @@ function Walk({ projects }: Props) {
         {/* Legibility: darken the edges the copy sits on. */}
         <div className="absolute inset-0 walk-shade pointer-events-none" />
 
-        <div className="relative z-10 h-full w-full max-w-7xl mx-auto px-6 sm:px-10 lg:px-16 flex flex-col justify-between pt-28 pb-10 sm:pb-12 pointer-events-none">
+        <div className="relative z-10 h-[100svh] w-full max-w-7xl mx-auto px-6 sm:px-10 lg:px-16 flex flex-col justify-between pt-28 pb-10 sm:pb-12 pointer-events-none">
           <motion.div style={{ opacity: introOpacity }} className="flex flex-col gap-3 max-w-md">
             <span className="section-label">{t("projects.featuredLabel")}</span>
             <p className="text-sm" style={{ color: "var(--color-muted)" }}>
@@ -285,7 +295,7 @@ function Walk({ projects }: Props) {
             </div>
           </div>
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }

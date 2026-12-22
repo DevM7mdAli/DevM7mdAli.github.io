@@ -13,6 +13,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { AnimatePresence, motion, useScroll } from "motion/react";
 import { EASE_OUT } from "../../../motion/tokens";
+import { useNightStage } from "../../../motion/useNightStage";
 import type { StackModel, StackTool } from "./model";
 import { StackRuntime } from "./scene/runtime";
 import "./stack.css";
@@ -88,6 +89,8 @@ export default function StackScene({ model }: StackSceneProps) {
   useEffect(() => {
     rt.progress = () => scrollYProgress.get();
   }, [rt, scrollYProgress]);
+
+  const clipPath = useNightStage(stageRef, { pinned: false });
 
   const compact = useMedia("(max-width: 767px)");
   const coarse = useMedia("(pointer: coarse)");
@@ -235,9 +238,10 @@ export default function StackScene({ model }: StackSceneProps) {
     (uses > 0 ? 11 + 8 * Math.sqrt(uses / maxUses) : 10) * (compact ? 0.88 : 1);
 
   return (
-    <div
+    <motion.div
       ref={stageRef}
       className="stack-stage full-bleed"
+      style={{ clipPath }}
       data-ready={ready || undefined}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
@@ -450,6 +454,6 @@ export default function StackScene({ model }: StackSceneProps) {
       <p className="section-label stack-hint">
         {coarse ? t("skills.hintTap") : t("skills.hintHover")}
       </p>
-    </div>
+    </motion.div>
   );
 }
