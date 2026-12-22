@@ -407,7 +407,8 @@ html:not(.dark) ::-webkit-scrollbar-thumb:hover {
 .hero-name {
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: clamp(3.6rem, 12.4vw, 11.5rem);
+  /* The vw floor keeps "Mohammed" inside the smallest phones. */
+  font-size: clamp(min(3.6rem, 15.5vw), 12.4vw, 11.5rem);
   line-height: 0.9;
   letter-spacing: calc(-0.045em * var(--tracking-scale));
   color: var(--color-text);
@@ -444,6 +445,25 @@ html:not(.dark) ::-webkit-scrollbar-thumb:hover {
 }
 .hero-avatar:hover {
   transform: rotate(-8deg) scale(1.05);
+}
+.hero-avatar-face {
+  position: absolute;
+  inset: 0;
+}
+/* Leading the page on narrow screens: sized on its own, not by the name. */
+.hero-avatar[data-lead] {
+  width: clamp(5.5rem, 17vw, 8rem);
+  height: clamp(5.5rem, 17vw, 8rem);
+  margin: 6px;
+  box-shadow: 0 0 0 4px var(--color-bg), 0 0 0 5px var(--color-signal);
+}
+/* The pictures carry a wide empty margin; crop into it. */
+.hero-avatar[data-lead] .hero-avatar-face {
+  transform: scale(1.18);
+}
+.hero-label {
+  line-height: 1.5;
+  letter-spacing: calc(0.12em * var(--tracking-scale));
 }
 /* Hero line glow: stacked strokes, widest and faintest first. */
 .hero-glow {

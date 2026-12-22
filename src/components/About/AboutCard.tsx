@@ -106,7 +106,9 @@ function CommitLine({ isRtl }: { isRtl: boolean }) {
     <svg
       className="absolute inset-0 w-full h-full pointer-events-none"
       viewBox={narrow ? "0 0 390 844" : "0 0 1440 900"}
-      preserveAspectRatio="xMidYMid slice"
+      // The phone route hugs the gutter: anchored there, a hero taller than the
+      // drawing crops its empty side instead of the line.
+      preserveAspectRatio={narrow ? "xMaxYMid slice" : "xMidYMid slice"}
       aria-hidden
       style={{ transform: isRtl ? "scaleX(-1)" : undefined }}
     >
@@ -186,6 +188,68 @@ function MaskWord({ children, delay }: { children: React.ReactNode; delay: numbe
   );
 }
 
+function PulseDot() {
+  return (
+    <span className="relative flex shrink-0 w-2 h-2">
+      <span className="absolute inset-0 rounded-full animate-ping opacity-60" style={{ background: "var(--color-signal)" }} />
+      <span className="relative w-2 h-2 rounded-full" style={{ background: "var(--color-signal)" }} />
+    </span>
+  );
+}
+
+// ── Avatar ───────────────────────────────────────────────────────────────
+/** Rides the end of the name on wide screens, leads the page on narrow ones. */
+function Avatar({ delay, lead = false }: { delay: number; lead?: boolean }) {
+  const { t } = useTranslation();
+  const reduce = useReducedMotion();
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref);
+  const [index, setIndex] = useState(0);
+  const next = () => setIndex((n) => (n + 1) % AVATARS.length);
+
+  // Cycles only while visible, and a click advances it by hand.
+  useEffect(() => {
+    if (!inView || reduce) return;
+    const id = setInterval(next, 3800);
+    return () => clearInterval(id);
+  }, [inView, reduce]);
+
+  // Not masked like the words: the accent ring sits outside the box and a
+  // mask would shave it. It pops in on its own instead.
+  return (
+    <motion.span
+      className="inline-flex shrink-0"
+      initial={{ scale: 0, rotate: -40 }}
+      animate={{ scale: 1, rotate: 0 }}
+      transition={{ type: "spring", duration: 0.9, bounce: 0.35, delay }}
+    >
+      <button
+        type="button"
+        onClick={next}
+        className="hero-avatar"
+        data-lead={lead || undefined}
+        aria-label={t("nav.changeAvatar")}
+        tabIndex={-1}
+      >
+        <span ref={ref} className="hero-avatar-face">
+          <AnimatePresence initial={false}>
+            <motion.img
+              key={index}
+              src={AVATARS[index]}
+              alt=""
+              className="absolute inset-0 w-full h-full object-cover"
+              initial={{ opacity: 0, scale: 1.15, rotate: -6 }}
+              animate={{ opacity: 1, scale: 1, rotate: 0 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              transition={{ duration: 0.6, ease: EASE_OUT }}
+            />
+          </AnimatePresence>
+        </span>
+      </button>
+    </motion.span>
+  );
+}
+
 export default function AboutCard({
   about,
   resumeLink,
@@ -197,20 +261,10 @@ export default function AboutCard({
   customAboutAr,
 }: AboutCardProps) {
   const sectionRef = useRef<HTMLElement>(null);
-  const reduceMotion = useReducedMotion();
-  const avatarRef = useRef<HTMLSpanElement>(null);
-  const avatarInView = useInView(avatarRef);
-  const [avatar, setAvatar] = useState(0);
+  const narrow = useIsNarrow();
   const { t, i18n } = useTranslation();
   const isRtl = i18n.language === "ar";
   const roles = t("about.titleCycle", { returnObjects: true }) as string[];
-
-  // The avatar only cycles while visible, and a click advances it by hand.
-  useEffect(() => {
-    if (!avatarInView || reduceMotion) return;
-    const id = setInterval(() => setAvatar((n) => (n + 1) % AVATARS.length), 3800);
-    return () => clearInterval(id);
-  }, [avatarInView, reduceMotion]);
 
   // Scrolling away: the copy lifts and dims while the line stays put, which
   // gives the hero a sense of depth without a single extra element.
@@ -248,18 +302,30 @@ export default function AboutCard({
       <CommitLine isRtl={isRtl} />
 
       <motion.div
-        className="relative z-10 flex-1 w-full max-w-7xl mx-auto px-6 sm:px-10 lg:px-16 pt-32 sm:pt-36 pb-28 flex flex-col justify-center gap-10 sm:gap-14"
+        className="relative z-10 flex-1 w-full max-w-7xl mx-auto px-6 sm:px-10 lg:px-16 pt-28 sm:pt-36 pb-28 flex flex-col justify-center gap-8 sm:gap-14"
         style={{ y: copyY, opacity: copyOpacity }}
       >
-        <motion.p {...fadeUp(INTRO)} className="section-label flex items-center gap-3">
-          <span className="relative flex w-2 h-2">
-            <span className="absolute inset-0 rounded-full animate-ping opacity-60" style={{ background: "var(--color-signal)" }} />
-            <span className="relative w-2 h-2 rounded-full" style={{ background: "var(--color-signal)" }} />
-          </span>
-          <span>{t("about.eyebrow")}</span>
-          <span aria-hidden style={{ opacity: 0.5 }}>/</span>
-          <span>{t("about.location")}</span>
-        </motion.p>
+        {narrow ? (
+          // Beside the name the avatar shrinks to a dot on a phone, so here it
+          // leads, with the two labels stacked next to it.
+          <div className="flex items-center gap-5">
+            <Avatar lead delay={INTRO} />
+            <motion.p {...fadeUp(INTRO + 0.1)} className="section-label hero-label flex flex-col gap-2">
+              <span>{t("about.eyebrow")}</span>
+              <span className="flex items-center gap-2.5">
+                <PulseDot />
+                <span>{t("about.location")}</span>
+              </span>
+            </motion.p>
+          </div>
+        ) : (
+          <motion.p {...fadeUp(INTRO)} className="section-label flex items-center gap-3">
+            <PulseDot />
+            <span>{t("about.eyebrow")}</span>
+            <span aria-hidden style={{ opacity: 0.5 }}>/</span>
+            <span>{t("about.location")}</span>
+          </motion.p>
+        )}
 
         <h1 className="hero-name">
           {/* Real text for screen readers, in-page find and translation; the
@@ -270,37 +336,7 @@ export default function AboutCard({
           </span>
           <span className="flex items-center gap-[0.18em]" aria-hidden>
             <MaskWord delay={INTRO + 0.15}>{rest.join(" ")}</MaskWord>
-            {/* Not masked: the accent ring sits outside the box and a mask
-                would shave it. It pops in on its own instead. */}
-            <motion.span
-              className="inline-flex"
-              initial={{ scale: 0, rotate: -40 }}
-              animate={{ scale: 1, rotate: 0 }}
-              transition={{ type: "spring", duration: 0.9, bounce: 0.35, delay: INTRO + 0.55 }}
-            >
-              <button
-                type="button"
-                onClick={() => setAvatar((n) => (n + 1) % AVATARS.length)}
-                className="hero-avatar"
-                aria-label={t("nav.changeAvatar")}
-                tabIndex={-1}
-              >
-                <span ref={avatarRef} className="absolute inset-0">
-                  <AnimatePresence initial={false}>
-                    <motion.img
-                      key={avatar}
-                      src={AVATARS[avatar]}
-                      alt=""
-                      className="absolute inset-0 w-full h-full object-cover"
-                      initial={{ opacity: 0, scale: 1.15, rotate: -6 }}
-                      animate={{ opacity: 1, scale: 1, rotate: 0 }}
-                      exit={{ opacity: 0, scale: 0.9 }}
-                      transition={{ duration: 0.6, ease: EASE_OUT }}
-                    />
-                  </AnimatePresence>
-                </span>
-              </button>
-            </motion.span>
+            {!narrow && <Avatar delay={INTRO + 0.55} />}
           </span>
         </h1>
 
