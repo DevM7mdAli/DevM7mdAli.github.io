@@ -313,5 +313,38 @@
   },
   "common": {
     "backHome": "Back to home"
+  },
+  "detail": {
+    "visit": "Visit",
+    "privateNote": "No public link for this one",
+    "type": "Type",
+    "builtAt": "Built at",
+    "about": "About the project",
+    "howBuilt": "How it was built",
+    "otherTools": "Other",
+    "sameTools": "Built with the same tools",
+    "alsoUses": "Also uses",
+    "nextProject": "Next project",
+    "screenshot": "Screenshot of {{title}}",
+    "loadFailed": "This page couldn't load",
+    "loadFailedHint": "The page is still here, but its details didn't arrive. Check your connection and try again.",
+    "retry": "Try again",
+    "position": "Project {{n}} of {{total}}",
+    "dates": "Dates",
+    "length": "Length",
+    "location": "Location",
+    "workingNow": "Working here now",
+    "career": "Where this role sits in my career",
+    "built": "What I built here",
+    "kit": "Tools I used here",
+    "toolUses_one": "used in {{count}} project",
+    "toolUses_other": "used in {{count}} projects",
+    "before": "Before this",
+    "after": "After this",
+    "years_one": "{{count}} yr",
+    "years_other": "{{count}} yr",
+    "months_one": "{{count}} mo",
+    "months_other": "{{count}} mo",
+    "durationJoin": " "
   }
 }

@@ -14,6 +14,8 @@ export function formatMonthYear(dateStr: string, locale: string): string {
     year: "numeric",
     month: "short",
     calendar: "gregory",
+    // A `date` column is midnight UTC: without this it slips a month west of it.
+    timeZone: "UTC",
   });
 }
 

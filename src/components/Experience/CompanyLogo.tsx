@@ -12,8 +12,11 @@ export default function CompanyLogo({ name, logo_url, size = 48 }: Props) {
   // arriving later (locale switch, admin edit) gets its own attempt.
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
 
+  // "Shaguf | شغوف": initials of the first name, not of the divider.
   const initials = name
-    .split(" ")
+    .split("|")[0]
+    .trim()
+    .split(/\s+/)
     .map((w) => w[0])
     .slice(0, 2)
     .join("")

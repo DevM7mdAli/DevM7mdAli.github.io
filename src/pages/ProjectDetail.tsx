@@ -1,183 +1,260 @@
-import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
-import { motion } from "motion/react";
-import { FaExternalLinkAlt, FaGithub, FaBriefcase, FaChevronRight } from "react-icons/fa";
-import { MdImageNotSupported } from "react-icons/md";
-import { fetchProjectBySlug, type Locale } from "../lib/supabase";
+import { motion, type Variants } from "motion/react";
+import { fetchProjectBySlug, fetchProjects, type Locale, type Project } from "../lib/supabase";
 import { useDocumentMeta } from "../hooks/useDocumentMeta";
-import PageShell, { PageSpinner } from "../components/PageShell";
+import { useSkillRows } from "../hooks/useSkills";
+import { EASE_OUT, STAGGER } from "../motion/tokens";
+import PageShell from "../components/PageShell";
 import Error404 from "../components/Error";
-import SkillChips from "../components/projects/SkillChips";
+import BuildSpine from "../components/detail/BuildSpine";
+import DetailPending from "../components/detail/DetailPending";
+import DetailTop from "../components/detail/DetailTop";
+import NextStrip from "../components/detail/NextStrip";
+import NightScreen from "../components/detail/NightScreen";
+import SafeImg from "../components/detail/SafeImg";
+import {
+  hostOf,
+  projectColor,
+  projectScreen,
+  relatedProjects,
+  splitLead,
+  titleSize,
+  toolLayers,
+  type Related,
+} from "../components/detail/model";
+import "../components/detail/project.css";
 
 export default function ProjectDetail() {
   const { slug = "" } = useParams();
   const { t, i18n } = useTranslation();
   const locale = (i18n.language === "ar" ? "ar" : "en") as Locale;
-  const isRtl = i18n.language === "ar";
-  const [imgFailed, setImgFailed] = useState(false);
 
-  const { data: project, isLoading } = useQuery({
+  const { data: projects = [], refetch: refetchList } = useQuery<Project[]>({
+    queryKey: ["projects", locale],
+    queryFn: () => fetchProjects(locale),
+    staleTime: 1000 * 60 * 5,
+    // A language switch keeps the page, and the reader's place on it.
+    placeholderData: keepPreviousData,
+  });
+  const listed = projects.find((p) => p.slug === slug);
+
+  const { data, isPending, isError, refetch } = useQuery({
     queryKey: ["project", slug, locale],
     queryFn: () => fetchProjectBySlug(slug, locale),
     enabled: !!slug,
+    retry: 1,
+    placeholderData: (prev) => listed ?? (prev?.slug === slug ? prev : undefined),
   });
-
-  const coverImage = project?.image_url || project?.showcase_image_url;
+  const project = isError ? listed : data;
 
   useDocumentMeta({
     title: project?.title,
     description: project?.description,
     canonicalPath: project ? `/projects/${project.slug}` : undefined,
-    image: coverImage,
+    image: project?.image_url || project?.showcase_image_url,
   });
 
-  if (isLoading) {
+  if (!project) {
+    if (!isPending && !isError) return <Error404 />;
     return (
-      <PageShell backTo="/projects" backLabel={t("projects.backToList")}>
-        <PageSpinner />
-      </PageShell>
+      <DetailPending
+        to="/projects"
+        label={t("projects.backToList")}
+        failed={isError}
+        onRetry={() => {
+          refetch();
+          refetchList();
+        }}
+      />
     );
   }
 
-  if (!project) return <Error404 />;
+  return (
+    <PageShell wide>
+      {/* Keyed: going project to project must not carry over the turned
+          screen or a half-drawn line. */}
+      <ProjectView key={project.slug} project={project} projects={projects} />
+    </PageShell>
+  );
+}
+
+const header: Variants = {
+  hidden: {},
+  shown: { transition: { staggerChildren: STAGGER } },
+};
+const headerPart: Variants = {
+  hidden: { opacity: 0, y: 18 },
+  shown: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE_OUT } },
+};
+
+const pad = (n: number) => String(n).padStart(2, "0");
+
+function ProjectView({ project, projects }: { project: Project; projects: Project[] }) {
+  const { t } = useTranslation();
+  const layers = toolLayers(project.skills, useSkillRows());
+  const [lead, rest] = splitLead(project.description);
+
+  const index = projects.findIndex((p) => p.id === project.id);
+  const next = projects.length > 1 ? projects[(index + 1) % projects.length] : null;
+  const related = relatedProjects(project, projects, next ? [next.id] : []);
+  const work = project.associated_work;
+
+  const builtHeading = <h2 className="dt-heading">{t("detail.howBuilt")}</h2>;
 
   return (
-    <PageShell backTo="/projects" backLabel={t("projects.backToList")}>
-      <motion.div
-        className="flex flex-col gap-8"
-        initial={{ opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
-      >
-        <header className="flex flex-col gap-4">
-          {project.category && (
-            <span className="section-label">{project.category.name}</span>
-          )}
-          <h1
-            className="text-4xl sm:text-5xl font-bold tracking-tight"
-            style={{ fontFamily: "var(--font-display)" }}
-          >
-            {project.title}
-          </h1>
-
-          {/* Back-link into the role this was built during. Absent for
-              personal projects, which is the normal case. */}
-          {project.associated_work && (
-            <Link
-              to={`/experience/${project.associated_work.slug}`}
-              className="flex items-center gap-2 text-sm w-fit transition-colors"
-              style={{ color: "var(--color-muted)" }}
-              onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.color = "var(--color-accent)")}
-              onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.color = "var(--color-muted)")}
-            >
-              <FaBriefcase size={11} />
-              <span>
-                {t("projects.builtAt", {
-                  role: project.associated_work.role,
-                  company: project.associated_work.company_name,
-                })}
+    <div className="dt-project">
+      <div className="dt-wrap">
+        <DetailTop
+          to="/projects"
+          label={t("projects.backToList")}
+          aside={
+            index >= 0 && (
+              <span className="dt-position">
+                <span dir="ltr" aria-hidden>
+                  {pad(index + 1)} / {pad(projects.length)}
+                </span>
+                <span className="sr-only">
+                  {t("detail.position", { n: index + 1, total: projects.length })}
+                </span>
               </span>
-              <FaChevronRight size={9} style={{ transform: isRtl ? "scaleX(-1)" : undefined }} />
-            </Link>
-          )}
-        </header>
+            )
+          }
+        />
 
-        {/* Cover: 16:10, the same shape as the archive cards and the cover art */}
-        <div
-          className="relative overflow-hidden rounded-2xl aspect-[16/10] flex items-center justify-center"
-          style={{ background: "var(--color-surface-2)", border: "1px solid var(--color-border)" }}
-        >
-          {coverImage && !imgFailed ? (
-            <img
-              src={coverImage}
-              alt={project.title}
-              className="w-full h-full object-contain"
-              onError={() => setImgFailed(true)}
-            />
-          ) : (
-            <div className="flex flex-col items-center gap-2.5">
-              <MdImageNotSupported size={40} style={{ color: "var(--color-muted)", opacity: 0.3 }} />
-              <span
-                style={{
-                  fontFamily: "var(--font-mono)",
-                  fontSize: "0.65rem",
-                  letterSpacing: "calc(0.1em * var(--tracking-scale))",
-                  color: "var(--color-muted)",
-                  opacity: 0.4,
-                }}
-              >
-                {coverImage ? t("projects.imageError") : t("projects.noImage")}
-              </span>
+        <motion.header className="dt-hero" variants={header} initial="hidden" animate="shown">
+          <motion.h1 className="dt-title" data-size={titleSize(project.title)} variants={headerPart}>
+            <bdi>{project.title}</bdi>
+          </motion.h1>
+          <motion.div variants={headerPart}>
+            {lead && (
+              <p className="dt-lead" data-long={lead.length > 130 || undefined}>
+                {lead}
+              </p>
+            )}
+            <Actions project={project} />
+          </motion.div>
+        </motion.header>
+      </div>
+
+      <NightScreen src={projectScreen(project)} title={project.title} color={projectColor(project)} />
+
+      <div className="dt-wrap">
+        {work && (
+          <dl className="dt-facts">
+            {project.category && (
+              <div>
+                <dt>{t("detail.type")}</dt>
+                <dd>{project.category.name}</dd>
+              </div>
+            )}
+            <div>
+              <dt>{t("detail.builtAt")}</dt>
+              <dd>
+                <Link to={`/experience/${work.slug}`} className="dt-facts-link">
+                  <bdi>{work.company_name}</bdi>
+                </Link>
+                <span className="dt-facts-role">
+                  {" · "}
+                  <bdi>{work.role}</bdi>
+                </span>
+              </dd>
             </div>
-          )}
-        </div>
+          </dl>
+        )}
 
-        <p className="text-base leading-relaxed max-w-2xl" style={{ color: "var(--color-muted)" }}>
-          {project.description}
-        </p>
-
-        {/* The detail page has the room, so nothing is collapsed here — this
-            is where someone lands after the card's "+N" told them there was
-            more to see. */}
-        {project.skills.length > 0 && (
-          <section className="flex flex-col gap-3">
-            <span className="section-label">{t("projects.builtWith")}</span>
-            <SkillChips skills={project.skills} variant="full" />
+        {(rest || layers.length > 0) && (
+          <section className="dt-section dt-story">
+            <div>
+              {rest ? (
+                <>
+                  <h2 className="dt-heading">{t("detail.about")}</h2>
+                  <p className="dt-body">{rest}</p>
+                </>
+              ) : (
+                builtHeading
+              )}
+            </div>
+            {layers.length > 0 && (
+              <div>
+                {rest && builtHeading}
+                <BuildSpine layers={layers} />
+              </div>
+            )}
           </section>
         )}
 
-        <div className="flex flex-wrap gap-3">
-          {project.live_url && (
-            <a
-              href={project.live_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-primary flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold"
-            >
-              {t("projects.view")}
-              <FaExternalLinkAlt size={11} />
-            </a>
-          )}
-          {project.github_url && (
-            <a
-              href={project.github_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold transition-all"
-              style={{
-                border: "1px solid var(--color-border)",
-                color: "var(--color-muted)",
-                background: "var(--color-surface-2)",
-              }}
-              onMouseEnter={(e) => {
-                (e.currentTarget as HTMLElement).style.borderColor = "var(--color-primary)";
-                (e.currentTarget as HTMLElement).style.color = "var(--color-text)";
-              }}
-              onMouseLeave={(e) => {
-                (e.currentTarget as HTMLElement).style.borderColor = "var(--color-border)";
-                (e.currentTarget as HTMLElement).style.color = "var(--color-muted)";
-              }}
-            >
-              <FaGithub size={15} />
-              <span>{t("projects.sourceCode")}</span>
-            </a>
-          )}
-          {!project.live_url && !project.github_url && (
-            <span
-              className="text-xs px-4 py-2.5 rounded-xl"
-              style={{
-                color: "var(--color-muted)",
-                border: "1px solid var(--color-border)",
-                fontFamily: "var(--font-mono)",
-              }}
-            >
-              {t("projects.private")}
-            </span>
-          )}
-        </div>
-      </motion.div>
-    </PageShell>
+        {related.length > 0 && <SameTools related={related} />}
+      </div>
+
+      {next && (
+        <NextStrip
+          to={`/projects/${next.slug}`}
+          label={t("detail.nextProject")}
+          title={next.title}
+          image={next.image_url}
+          color={projectColor(next)}
+        />
+      )}
+    </div>
+  );
+}
+
+/** Where to see it: the live site, the code, or why there is neither. */
+function Actions({ project: { live_url, github_url } }: { project: Project }) {
+  const { t } = useTranslation();
+  // Some projects list their repository as the live link too.
+  const live = live_url === github_url ? null : live_url;
+  const newTab = { target: "_blank", rel: "noopener noreferrer" };
+
+  return (
+    <div className="dt-actions">
+      {live && (
+        <a href={live} {...newTab} className="btn-signal dt-action">
+          {t("detail.visit")} <bdi>{hostOf(live)}</bdi>
+        </a>
+      )}
+      {github_url && (
+        <a href={github_url} {...newTab} className={`${live ? "btn-ghost" : "btn-signal"} dt-action`}>
+          {t("projects.sourceCode")}
+        </a>
+      )}
+      {!live && !github_url && <span className="dt-private">{t("detail.privateNote")}</span>}
+    </div>
+  );
+}
+
+function SameTools({ related }: { related: Related[] }) {
+  const { t } = useTranslation();
+  return (
+    <section className="dt-section">
+      <h2 className="dt-heading">{t("detail.sameTools")}</h2>
+      <ul className="dt-related">
+        {related.map(({ project, shared }) => (
+          <li key={project.id}>
+            <Link to={`/projects/${project.slug}`}>
+              <span className="dt-related-cover">
+                <SafeImg src={project.image_url} />
+              </span>
+              <div>
+                <h3>
+                  <bdi>{project.title}</bdi>
+                </h3>
+                <p>
+                  {t("detail.alsoUses")}{" "}
+                  <bdi>
+                    {shared
+                      .slice(0, 3)
+                      .map((s) => s.name)
+                      .join(", ")}
+                  </bdi>
+                </p>
+              </div>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

@@ -244,7 +244,7 @@ export async function fetchProjects(locale: Locale): Promise<Project[]> {
   return showcaseSchemaAvailable ? rows : applyFallbackFeatured(rows);
 }
 
-/** Detail-page fetch. Returns null for an unknown slug so the route can 404. */
+/** Null means no such row; a failed request throws, so it is never read as a 404. */
 export async function fetchProjectBySlug(
   slug: string,
   locale: Locale,
@@ -266,7 +266,7 @@ export async function fetchProjectBySlug(
 
   if (error) {
     console.error("fetchProjectBySlug error:", error);
-    return null;
+    throw error;
   }
   if (!data) return null;
   return {
@@ -291,6 +291,7 @@ export async function fetchExperiences(locale: Locale): Promise<Experience[]> {
   return (data ?? []) as unknown as Experience[];
 }
 
+/** Null means no such row; a failed request throws, so it is never read as a 404. */
 export async function fetchExperienceBySlug(
   slug: string,
   locale: Locale,
@@ -303,44 +304,9 @@ export async function fetchExperienceBySlug(
 
   if (error) {
     console.error("fetchExperienceBySlug error:", error);
-    return null;
+    throw error;
   }
   return (data as unknown as Experience) ?? null;
-}
-
-/** The projects built during one experience — the payoff of the FK. */
-export async function fetchProjectsByExperience(
-  experienceId: string,
-  locale: Locale,
-): Promise<Project[]> {
-  let { data, error } = await supabase
-    .from("projects")
-    .select(projectSelect(locale, showcaseSchemaAvailable))
-    .eq("experience_id", experienceId)
-    .order("sort_order", { ascending: true })
-    .order("created_at", { ascending: false });
-
-  if (error && showcaseSchemaAvailable && isMissingShowcaseColumnError(error)) {
-    showcaseSchemaAvailable = false;
-    ({ data, error } = await supabase
-      .from("projects")
-      .select(projectSelect(locale, false))
-      .eq("experience_id", experienceId)
-      .order("sort_order", { ascending: true })
-      .order("created_at", { ascending: false }));
-  }
-
-  if (error) {
-    console.error("fetchProjectsByExperience error:", error);
-    return [];
-  }
-  return (data ?? []).map((p: any) => ({
-    ...p,
-    is_featured: Boolean(p.is_featured),
-    showcase_image_url: p.showcase_image_url ?? null,
-    showcase_color: p.showcase_color ?? null,
-    skills: flattenSkills(p.skills),
-  })) as Project[];
 }
 
 export async function fetchProfileSettings(): Promise<ProfileSettings | null> {

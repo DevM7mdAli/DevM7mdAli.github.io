@@ -34,8 +34,7 @@ const REST_VW = 1.4;
  *
  * Returns a `clip-path` for the stage. Clipping (rather than resizing) leaves
  * the canvas size, the measured copy and pointer coordinates alone. Dark theme:
- * no clip. Also flags <html> while the stage is under the nav, so the light
- * pill can turn to dark glass instead of murky grey.
+ * no clip. Includes `useNightNav`.
  */
 export function useNightStage(
   target: RefObject<HTMLElement | null>,
@@ -70,6 +69,13 @@ export function useNightStage(
     return `inset(0 ${inset.toFixed(3)}vw round calc(${radius.toFixed(3)} * clamp(24px, 2.8vw, 40px)))`;
   });
 
+  useNightNav(target);
+
+  return clipPath;
+}
+
+/** Flags <html> while a dark scene is under the nav, so the pill goes dark too. */
+export function useNightNav(target: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const el = target.current;
     if (!el) return;
@@ -91,6 +97,4 @@ export function useNightStage(
       setUnderNav(el, false);
     };
   }, [target]);
-
-  return clipPath;
 }

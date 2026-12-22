@@ -1,0 +1,224 @@
+/* ── /projects/:slug ───────────────────────────────────────
+   Only what the shared detail.css doesn't cover. */
+
+.dt-position {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: calc(0.08em * var(--tracking-scale));
+  color: var(--color-muted);
+}
+
+.dt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+.dt-lead + .dt-actions {
+  margin-top: 1.4rem;
+}
+.dt-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  max-width: 100%;
+  height: 2.875rem;
+  padding-inline: 1.25rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.dt-action bdi {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dt-private {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--color-muted);
+}
+
+.dt-project .dt-facts {
+  padding-block: 2.1rem;
+  border-bottom: 1px solid var(--color-border);
+}
+.dt-facts-link {
+  position: relative;
+  display: inline-block;
+  border-bottom: 1px solid var(--color-muted);
+  transition: border-color 0.2s ease;
+}
+.dt-facts-link:hover {
+  border-color: var(--color-signal);
+}
+/* The words stay text-sized; the press area around them doesn't. */
+.dt-facts-link::after {
+  content: "";
+  position: absolute;
+  inset: -0.75rem -0.5rem;
+}
+.dt-facts-role {
+  color: var(--color-muted);
+}
+
+.dt-story {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 2.75rem 5rem;
+}
+.dt-story .dt-body {
+  margin-top: 1.25rem;
+}
+.dt-story .dt-heading + .dt-spine {
+  margin-top: 1.75rem;
+}
+
+/* ── How it was built ──────────────────────────────────── */
+.dt-spine {
+  position: relative;
+}
+.dt-spine-line,
+.dt-spine-line > span {
+  position: absolute;
+  width: 1px;
+}
+.dt-spine-line {
+  inset-inline-start: 5px;
+  top: 10px;
+  bottom: 0;
+  background: var(--color-border);
+}
+.dt-spine-line > span {
+  inset: 0;
+  background: linear-gradient(var(--color-signal), var(--color-muted));
+  transform-origin: 50% 0;
+}
+.dt-spine li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: 0.5rem 1.1rem;
+  padding-bottom: 1.65rem;
+  padding-inline-start: 2.25rem;
+}
+.dt-spine li:last-child {
+  padding-bottom: 0;
+}
+/* Rows vary in height, so the line runs the full list and the last row paints
+   over what hangs below its node. */
+.dt-spine li:last-child::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 10px;
+  bottom: 0;
+  width: 11px;
+  background: var(--color-bg);
+}
+.dt-spine li::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: 0;
+  top: 5px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--color-bg);
+  border: 2px solid var(--color-signal);
+}
+.dt-spine-layer {
+  font-size: 0.875rem;
+  line-height: 1.35rem;
+  color: var(--color-muted);
+}
+
+.dt-spine .dt-tools {
+  align-self: start;
+}
+
+/* ── Built with the same tools ─────────────────────────── */
+.dt-related {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.4rem;
+  margin-top: 1.75rem;
+}
+.dt-related a {
+  display: block;
+  border-radius: 14px;
+}
+.dt-related a:focus-visible,
+.dt-facts-link:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 4px;
+}
+.dt-related-cover {
+  display: block;
+  aspect-ratio: 16 / 10;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--color-surface-2);
+}
+.dt-related-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s var(--ease-out);
+}
+@media (hover: hover) {
+  .dt-related a:hover img {
+    transform: scale(1.035);
+  }
+}
+.dt-related h3 {
+  margin-block: 0.9rem 0.25rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.19rem;
+  line-height: 1.25;
+}
+[dir="rtl"] .dt-related h3 {
+  line-height: 1.55;
+}
+.dt-related p {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+[dir="rtl"] .dt-related p {
+  line-height: 1.75;
+}
+
+@media (max-width: 767px) {
+  .dt-story {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dt-spine li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.45rem;
+  }
+  .dt-related {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+  .dt-related a {
+    display: grid;
+    grid-template-columns: 7.4rem minmax(0, 1fr);
+    gap: 0 0.95rem;
+    align-items: center;
+  }
+  .dt-related-cover {
+    border-radius: 10px;
+  }
+  .dt-related h3 {
+    margin-top: 0;
+    font-size: 1.06rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dt-related-cover img {
+    transition: none;
+  }
+}

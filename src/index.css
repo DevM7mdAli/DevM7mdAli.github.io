@@ -80,7 +80,7 @@ html.lenis {
   --color-border: rgba(255, 255, 255, 0.08);
   --color-glow: rgba(255, 255, 255, 0.05);
   --logo-filter: none;
-  --nav-scrolled-bg: rgba(17, 18, 22, 0.72);
+  --nav-scrolled-bg: rgba(17, 18, 22, 0.86);
   --nav-scrolled-border: rgba(255, 255, 255, 0.08);
   --nav-sheet-bg: rgba(17, 18, 22, 0.97);
 
@@ -735,7 +735,7 @@ html[data-night-nav]:not(.dark) .nav-shell.is-compact {
   --color-surface-2: #26282e;
   --color-signal: #ffffff;
   --logo-filter: none;
-  --nav-scrolled-bg: rgba(17, 18, 22, 0.72);
+  --nav-scrolled-bg: rgba(17, 18, 22, 0.86);
   --nav-scrolled-border: rgba(255, 255, 255, 0.1);
   --nav-sheet-bg: rgba(17, 18, 22, 0.97);
 }

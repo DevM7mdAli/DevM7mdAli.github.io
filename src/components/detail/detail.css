@@ -1,0 +1,401 @@
+/* ── Detail pages: shared by /projects/:slug and /experience/:slug ─────────
+   Page-specific rules live in project.css and experience.css beside this.
+   Nothing here uses filter or backdrop-filter: the screen turns every frame. */
+
+.dt-wrap {
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+}
+@media (min-width: 640px) {
+  .dt-wrap {
+    padding-inline: 2.5rem;
+  }
+}
+@media (min-width: 1024px) {
+  .dt-wrap {
+    padding-inline: 4rem;
+  }
+}
+
+.dt-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-top: 0.75rem;
+}
+.dt-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-muted);
+  transition: color 0.2s ease;
+}
+.dt-back:hover {
+  color: var(--color-text);
+}
+[dir="rtl"] .dt-back svg,
+[dir="rtl"] .dt-next-arrow {
+  transform: scaleX(-1);
+}
+.dt-back:focus-visible,
+.dt-next:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 4px;
+}
+.dt-back:focus-visible {
+  border-radius: 6px;
+}
+
+.dt-pending {
+  min-height: 100vh;
+}
+.dt-failed {
+  max-width: 34rem;
+  padding-top: 4rem;
+}
+.dt-failed .dt-body {
+  margin-block: 0.9rem 1.6rem;
+}
+.dt-retry {
+  min-height: 2.875rem;
+  padding-inline: 1.4rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* Title on one side, what it is and how to open it on the other. */
+.dt-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 25rem);
+  gap: 1.75rem 3.75rem;
+  align-items: end;
+  padding-block: 1.75rem 2.75rem;
+}
+.dt-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2.9rem, 10vw, 8rem);
+  line-height: 0.94;
+  letter-spacing: calc(-0.045em * var(--tracking-scale));
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.dt-title[data-size="lg"] {
+  font-size: clamp(2.5rem, 7.2vw, 5.75rem);
+}
+.dt-title[data-size="md"] {
+  font-size: clamp(2.1rem, 5.5vw, 4.4rem);
+  line-height: 1;
+}
+[dir="rtl"] .dt-title {
+  line-height: 1.2;
+}
+.dt-lead {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.3rem;
+  line-height: 1.45;
+  letter-spacing: calc(-0.01em * var(--tracking-scale));
+  text-wrap: pretty;
+}
+/* Long first sentences read as a paragraph, not a headline. */
+.dt-lead[data-long] {
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+[dir="rtl"] .dt-lead {
+  line-height: 1.85;
+}
+
+/* Beside the summary, one long word ("Investech") is wider than its column on
+   anything smaller than a full desktop: stack on tablets, step down after.
+   Roles are phrases that wrap, so they keep the two columns. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .dt-hero:not(.dt-hero-role) {
+    grid-template-columns: minmax(0, 40rem);
+  }
+  .dt-hero:not(.dt-hero-role) .dt-title {
+    width: calc(100vw - 5rem);
+  }
+}
+@media (min-width: 1024px) and (max-width: 1239px) {
+  .dt-title[data-size="xl"] {
+    font-size: 7.2vw;
+  }
+}
+
+.dt-section {
+  padding-top: clamp(3.4rem, 6vw, 5.5rem);
+}
+.dt-heading {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.65rem, 3.2vw, 2.5rem);
+  line-height: 1.1;
+  letter-spacing: calc(-0.03em * var(--tracking-scale));
+  text-wrap: balance;
+}
+[dir="rtl"] .dt-heading {
+  line-height: 1.45;
+}
+.dt-body {
+  max-width: 56ch;
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  color: var(--color-muted);
+  text-wrap: pretty;
+}
+[dir="rtl"] .dt-body {
+  line-height: 1.95;
+}
+
+/* Facts: a quiet definition list. */
+.dt-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem 3.5rem;
+}
+.dt-facts dt {
+  margin-bottom: 0.3rem;
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+.dt-facts dd {
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+/* Tools */
+.dt-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 1.3rem;
+}
+.dt-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.dt-tool sup {
+  margin-inline-start: -0.15rem;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--color-muted);
+}
+/* Pale brand colours (Drizzle, Next.js, React) wash out on paper. */
+html:not(.dark) .dt-tool svg {
+  filter: brightness(0.72) saturate(1.2);
+}
+
+/* ── The night stage ───────────────────────────────────── */
+/* Dark in both themes, like the walk it comes from; always a rounded panel,
+   so it sits on paper without a hard edge. */
+.dt-stage,
+.dt-next {
+  --glow: #5b6478;
+  position: relative;
+  margin-inline: clamp(0.6rem, 1.5vw, 1.25rem);
+  border-radius: clamp(22px, 2.6vw, 38px);
+  overflow: hidden;
+  isolation: isolate;
+  background: #08090b;
+  color: #e8e8e8;
+}
+.dark .dt-stage,
+.dark .dt-next {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+}
+.dt-stage {
+  height: clamp(300px, 52vw, 720px);
+  perspective: 1500px;
+}
+.dt-stage-aura {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    60% 74% at 50% 48%,
+    color-mix(in oklab, var(--glow) 58%, transparent),
+    transparent 100%
+  );
+}
+.dt-stage-floor {
+  position: absolute;
+  top: 50%;
+  left: -40%;
+  right: -40%;
+  height: 120%;
+  transform: rotateX(74deg);
+  transform-origin: 50% 0;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.3) 1px, transparent 1px) 0 0 / 64px 64px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.3) 1px, transparent 1px) 50% 0 / 64px 64px;
+  -webkit-mask-image: linear-gradient(transparent, #000 30%, transparent 92%);
+  mask-image: linear-gradient(transparent, #000 30%, transparent 92%);
+}
+.dt-stage-line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.dt-stage-line path {
+  fill: none;
+  stroke: #fff;
+  stroke-opacity: 0.9;
+  stroke-width: 3;
+}
+[dir="rtl"] .dt-stage-line {
+  transform: scaleX(-1);
+}
+.dt-screen {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  /* Never taller than the stage allows, whatever its width. */
+  width: min(76%, 1080px);
+  aspect-ratio: 16 / 10;
+  border-radius: clamp(8px, 1vw, 14px);
+  overflow: hidden;
+  background: #111216;
+  box-shadow:
+    0 0 0 1.5px color-mix(in oklab, var(--glow) 60%, #ffffff4d),
+    0 0 90px color-mix(in oklab, var(--glow) 60%, transparent),
+    0 50px 90px rgba(0, 0, 0, 0.6);
+  will-change: transform;
+}
+.dt-screen img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+.dt-screen-empty {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 2rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.4rem, 4vw, 3rem);
+  text-align: center;
+}
+
+/* ── Next ──────────────────────────────────────────────── */
+.dt-next {
+  display: block;
+  height: clamp(250px, 30vw, 400px);
+  margin-top: clamp(4rem, 7vw, 7rem);
+  perspective: 1200px;
+}
+.dt-next::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    60% 90% at 82% 60%,
+    color-mix(in oklab, var(--glow) 50%, transparent),
+    transparent
+  );
+}
+[dir="rtl"] .dt-next::before {
+  transform: scaleX(-1);
+}
+.dt-next-copy {
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: clamp(1.5rem, 5vw, 4rem);
+  bottom: clamp(1.5rem, 4vw, 3rem);
+  max-width: 52%;
+}
+.dt-next-label {
+  display: block;
+  font-size: 0.875rem;
+  color: #a9a9ae;
+}
+.dt-next-title {
+  display: block;
+  margin-top: 0.6rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2rem, 5.6vw, 5rem);
+  line-height: 1;
+  letter-spacing: calc(-0.04em * var(--tracking-scale));
+  text-wrap: balance;
+}
+[dir="rtl"] .dt-next-title {
+  line-height: 1.35;
+}
+.dt-next-arrow {
+  display: inline-block;
+  width: 0.62em;
+  height: 0.62em;
+}
+.dt-next img {
+  position: absolute;
+  inset-inline-end: -3%;
+  top: 20%;
+  width: 48%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: 0 0;
+  border-radius: 12px;
+  transform: rotateY(-20deg) rotateX(6deg);
+  transition: transform 0.8s var(--ease-out);
+  box-shadow:
+    0 0 0 1.5px color-mix(in oklab, var(--glow) 60%, #ffffff40),
+    0 0 60px color-mix(in oklab, var(--glow) 50%, transparent);
+}
+[dir="rtl"] .dt-next img {
+  transform: rotateY(20deg) rotateX(6deg);
+}
+.dt-next:is(:hover, :focus-visible) img {
+  transform: rotateY(-9deg) rotateX(3deg) translateY(-3%);
+}
+[dir="rtl"] .dt-next:is(:hover, :focus-visible) img {
+  transform: rotateY(9deg) rotateX(3deg) translateY(-3%);
+}
+
+@media (max-width: 767px) {
+  .dt-hero {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 1.1rem 1.9rem;
+  }
+  .dt-lead {
+    font-size: 1.125rem;
+  }
+  .dt-lead[data-long] {
+    font-size: 1rem;
+  }
+  .dt-stage {
+    height: 76vw;
+  }
+  .dt-screen {
+    width: 86%;
+  }
+  .dt-next {
+    height: 330px;
+  }
+  .dt-next-copy {
+    max-width: 86%;
+  }
+  .dt-next img {
+    top: 9%;
+    width: 72%;
+    inset-inline-end: -10%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dt-next img {
+    transition: none;
+  }
+}
