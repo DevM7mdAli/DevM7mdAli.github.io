@@ -138,10 +138,34 @@ async function openBrowser() {
   }
 }
 
-async function drawCards(pages) {
-  const browser = await openBrowser();
+async function draw(tab, card) {
+  await tab.setContent(cardHtml(card), { waitUntil: "load" });
+  const ready = await tab.evaluate(async () => {
+    await Promise.all(Array.from(document.images, (i) => i.decode()));
+    await document.fonts.ready;
+    return document.fonts.check('600 20px "Space Grotesk"') && document.fonts.size > 0;
+  });
+  if (!ready) throw new Error("The card font did not load.");
+  return tab.screenshot({ type: "jpeg", quality: 84 });
+}
+
+/** The same picture as published last time, if it is there. */
+async function published(file) {
+  const res = await fetch(SITE + file, { signal: AbortSignal.timeout(20_000) }).catch(() => null);
+  if (!res?.ok || res.headers.get("content-type") !== "image/jpeg") return null;
+  return Buffer.from(await res.arrayBuffer());
+}
+
+/**
+ * Pictures are named after what is on them. A changed one gets a new address,
+ * which is what makes apps fetch it again. An unchanged one is taken from the
+ * live site: a redraw differs by a few bytes, and would republish them all.
+ */
+async function addCards(pages) {
+  let browser;
+  let tab;
+  let drawn = 0;
   try {
-    const tab = await browser.newPage({ viewport: CARD });
     for (const page of pages) {
       if (!page.card) continue;
       const card = {
@@ -149,22 +173,22 @@ async function drawCards(pages) {
         screens: (await Promise.all(page.card.screens.map(image))).filter(Boolean),
         logo: await image(page.card.logo),
       };
-      await tab.setContent(cardHtml(card), { waitUntil: "load" });
-      const ready = await tab.evaluate(async () => {
-        await Promise.all(Array.from(document.images, (i) => i.decode()));
-        await document.fonts.ready;
-        return document.fonts.check('600 20px "Space Grotesk"') && document.fonts.size > 0;
-      });
-      if (!ready) throw new Error("The card font did not load.");
-      const file = `/og${page.path}.jpg`;
-      await write(file, await tab.screenshot({ type: "jpeg", quality: 84 }));
-      // Apps keep a picture for as long as its address stays the same.
       const version = createHash("sha256").update(JSON.stringify([CARD_VERSION, card])).digest("hex").slice(0, 8);
-      page.image = `${SITE}${file}?v=${version}`;
+      const file = `/og${page.path}-${version}.jpg`;
+      let picture = await published(file);
+      if (!picture) {
+        browser ??= await openBrowser();
+        tab ??= await browser.newPage({ viewport: CARD });
+        picture = await draw(tab, card);
+        drawn += 1;
+      }
+      await write(file, picture);
+      page.image = SITE + file;
     }
   } finally {
-    await browser.close();
+    await browser?.close();
   }
+  return drawn;
 }
 
 /* ── Pages ──────────────────────────────────────────────── */
@@ -209,7 +233,7 @@ function render(shell, { path, title, description, image: picture }) {
 }
 
 const pages = describe(await load());
-await drawCards(pages);
+const drawn = await addCards(pages);
 
 const shell = await readFile(join(DIST, "index.html"), "utf8");
 for (const page of pages) {
@@ -225,4 +249,4 @@ await write(
   "/sitemap.xml",
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`,
 );
-console.log(`✓ ${pages.length} pages, ${pages.filter((p) => p.image).length} preview pictures, sitemap`);
+console.log(`✓ ${pages.length} pages, ${pages.filter((p) => p.image).length} preview pictures (${drawn} new), sitemap`);
