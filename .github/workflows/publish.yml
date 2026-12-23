@@ -1,0 +1,44 @@
+# Rebuilds the site from `main` and publishes it, so projects edited in /manage
+# get their page, preview picture and sitemap entry without a manual deploy.
+# Nothing is published when the build comes out the same.
+name: Publish site
+
+on:
+  schedule:
+    # 03:17 in Riyadh. Off the hour, when GitHub's queue is shorter.
+    - cron: "17 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+        env:
+          # Public values: both already ship inside the site's own JavaScript.
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+      - name: Publish to gh-pages
+        run: >
+          pnpm exec gh-pages -d dist
+          -r "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          -u "github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>"
+        env:
+          GH_TOKEN: ${{ github.token }}

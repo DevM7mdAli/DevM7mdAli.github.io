@@ -123,7 +123,7 @@ export default function ExperienceDetail() {
   const exp = isError ? listed : own;
 
   useDocumentMeta({
-    title: exp ? `${exp.role} · ${exp.company_name}` : undefined,
+    title: exp ? `${exp.role} · ${shortCompany(exp.company_name, locale)}` : undefined,
     description: exp?.description ?? undefined,
     canonicalPath: exp ? `/experience/${exp.slug}` : undefined,
     image: exp?.company_logo_url,

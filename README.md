@@ -69,7 +69,7 @@ Open [http://localhost:5173](http://localhost:5173).
 | `pnpm dev`      | Start the Vite dev server                         |
 | `pnpm build`    | Type-check-free production build to `dist/`       |
 | `pnpm preview`  | Preview the production build locally              |
-| `pnpm deploy`   | Build and publish `dist/` to GitHub Pages (`gh-pages`) |
+| `pnpm run deploy` | Build and publish `dist/` to GitHub Pages (`gh-pages`) |
 
 ## Project Structure
 
@@ -93,7 +93,11 @@ supabase/              # SQL seed/migration scripts for the projects & experienc
 The site is a static build deployed to GitHub Pages via `gh-pages`, served under the custom domain in `public/CNAME`:
 
 ```bash
-pnpm deploy
+pnpm run deploy
 ```
 
-Since GitHub Pages has no server-side routing, `public/404.html` implements the [rafgraph/spa-github-pages](https://github.com/rafgraph/spa-github-pages) redirect trick, and `index.html` decodes it back into the real path before React Router mounts — so a bad URL correctly shows the app's own 404 page rather than bouncing to the homepage.
+The **Publish site** workflow (`.github/workflows/publish.yml`) also rebuilds `main` and publishes it every night, so anything merged to `main` is live by the next morning. Run it by hand from the Actions tab to publish right away. It reads `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from the repository's Actions variables.
+
+After `vite build`, `scripts/share-pages.mjs` writes a page for every project and role with its own title, description and preview picture, plus `sitemap.xml`. Drawing the pictures needs a browser once per machine: `pnpm exec playwright-core install chromium-headless-shell`.
+
+Any other path falls back to the app. Since GitHub Pages has no server-side routing, `public/404.html` implements the [rafgraph/spa-github-pages](https://github.com/rafgraph/spa-github-pages) redirect trick, and `index.html` decodes it back into the real path before React Router mounts — so a bad URL correctly shows the app's own 404 page rather than bouncing to the homepage.

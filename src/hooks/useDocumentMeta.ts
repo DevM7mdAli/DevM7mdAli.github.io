@@ -34,10 +34,9 @@ function setTag(selector: string, attr: string, value: string) {
 /**
  * Per-route title, description, canonical and Open Graph tags.
  *
- * Caveat worth knowing: this runs on the client, so most link-preview
- * crawlers will still read the static tags in index.html. Making shared
- * project links preview correctly needs prerendering — a separate decision.
- * This still fixes the browser tab, bookmarks, history and the canonical URL.
+ * This keeps the tab, bookmarks and history right while moving around inside
+ * the app. Link previews read the static page instead, which
+ * scripts/share-pages.mjs writes at build time: keep the two titles in step.
  */
 export function useDocumentMeta({ title, description, canonicalPath, image }: Meta) {
   useEffect(() => {

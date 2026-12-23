@@ -53,7 +53,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/share-pages.mjs",
     "preview": "vite preview",
     "predeploy": "npm run build",
     "deploy": "gh-pages -d dist"
@@ -78,6 +78,7 @@
     "@vitejs/plugin-react": "^4.3.4",
     "autoprefixer": "^10.4.20",
     "gh-pages": "^6.1.1",
+    "playwright-core": "1.66.1",
     "postcss": "^8.4.45",
     "prettier": "3.4.2",
     "tailwindcss": "^3.4.3",
