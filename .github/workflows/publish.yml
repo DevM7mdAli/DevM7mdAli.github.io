@@ -39,6 +39,10 @@ jobs:
         run: >
           pnpm exec gh-pages -d dist
           -r "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          -u "github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>"
         env:
           GH_TOKEN: ${{ github.token }}
+          # Not gh-pages' own -u flag: it rejects the brackets in the bot's name.
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
