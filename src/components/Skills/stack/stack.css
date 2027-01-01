@@ -18,12 +18,18 @@
   --stack-gutter: max(1.5rem, calc((100% - 80rem) / 2 + 1.5rem));
   position: relative;
   height: clamp(560px, 92svh, 920px);
-  margin-top: clamp(2.5rem, 6vw, 4.5rem);
+  margin-top: clamp(1.5rem, 3.5vw, 2.5rem);
   overflow: hidden;
   isolation: isolate;
   background: var(--color-bg);
   color: var(--color-text);
   -webkit-tap-highlight-color: transparent;
+}
+/* The rings are sized by width on phones, so the height follows it too. */
+@media (max-width: 767px) {
+  .stack-stage {
+    height: clamp(560px, min(150vw, 92svh), 920px);
+  }
 }
 @media (min-width: 640px) {
   .stack-stage {
@@ -368,6 +374,12 @@
   }
   .stack-caption {
     bottom: 3.25rem;
+    transition: opacity 0.2s ease;
+  }
+  /* A long card reaches down here, and already names the project. */
+  .stack-card[data-open] ~ .stack-caption,
+  .stack-card[data-open] ~ .stack-hint {
+    opacity: 0;
   }
   .stack-layer-meta {
     display: none;

@@ -618,6 +618,11 @@ html.has-custom-cursor :is(input[type="checkbox"], input[type="radio"], input[ty
   height: clamp(560px, 92svh, 920px);
   background: #08090b;
 }
+@media (max-width: 767px) {
+  .stack-placeholder {
+    height: clamp(560px, min(150vw, 92svh), 920px);
+  }
+}
 /* Matches the panel shape useNightStage gives the real stage on paper. */
 html:not(.dark) .stack-placeholder {
   clip-path: inset(0 3.2vw round clamp(24px, 2.8vw, 40px));

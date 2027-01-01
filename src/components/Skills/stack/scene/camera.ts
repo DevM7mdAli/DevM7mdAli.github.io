@@ -47,6 +47,26 @@ export function restDistance(aspect: number) {
   return Math.max(11.2, fit);
 }
 
+/** Room between the top layer and the stage's top edge, in world units. */
+const ROOM_ABOVE = 1.6;
+/** The same below the bottom layer, where the caption and hint sit. */
+const ROOM_BELOW = 2.7;
+
+/**
+ * The height the camera looks at. It starts with the top layer just under the
+ * stage's top edge and ends with the bottom layer just above the caption, so
+ * neither end of the scroll opens on an empty stage.
+ */
+export function targetY(focus: number, layerCount: number, rest: number) {
+  const topLayer = layerYFor(0, layerCount);
+  const halfView = rest * Math.tan(((FOV / 2) * Math.PI) / 180);
+  const start = topLayer - halfView + ROOM_ABOVE;
+  const end = -topLayer + halfView - ROOM_BELOW;
+  // The whole stack fits with room to spare: hold still in between.
+  if (start <= end) return (start + end) / 2;
+  return lerp(start, end, layerCount > 1 ? focus / (layerCount - 1) : 0);
+}
+
 export type CameraInput = {
   /** Fractional layer index the camera looks at. */
   focus: number;
@@ -74,18 +94,19 @@ export function cameraPose(input: CameraInput, out: CameraPose): CameraPose {
   const { focus, layerCount, time, progress, intro, aspect } = input;
   const theta = 0.6 + time * 0.07 + progress * 0.9;
   const rest = restDistance(aspect);
-  // Backed off (portrait), the whole stack is in frame: travel less, so it
-  // stays centred instead of leaving the top or bottom of the stage empty.
-  const travel = 0.9 * Math.min(1, 11.2 / rest + 0.15);
-  const focusY = lerp(0, layerYFor(focus, layerCount) * travel, intro);
+  const ty = lerp(0.35, targetY(focus, layerCount, rest), intro);
+  // The eye rides with the focused layer, always above it, so that ring stays
+  // open instead of flattening to a line. Backed off (portrait), it rides less.
+  const ride = 0.9 * Math.min(1, 11.2 / rest + 0.15);
+  const eyeY = lerp(0, layerYFor(focus, layerCount) * ride, intro);
   const dist = lerp(rest * 1.7, rest, intro);
-  // Same pitch at any distance (about 15° at rest, steeper in the intro).
+  // Scales with distance, so the pitch is the same on every stage.
   const lift = dist * lerp(0.47, 0.277, intro);
   out.x = Math.sin(theta) * dist;
   out.z = Math.cos(theta) * dist;
-  out.y = focusY + lift;
+  out.y = eyeY + lift;
   out.tx = 0;
-  out.ty = focusY + 0.35;
+  out.ty = ty;
   out.tz = 0;
   out.distance = dist;
   return out;
