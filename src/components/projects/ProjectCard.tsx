@@ -137,10 +137,8 @@ export default function ProjectCard() {
     <section id="projects" className="w-full">
       <div className="flex flex-col gap-16 sm:gap-24">
         <SectionHeader
-          index="04"
           label={t("projects.label")}
           title={t("projects.title")}
-          subtitle={t("projects.subtitle")}
           aside={<ViewAllLink className="self-start" />}
         />
 
@@ -165,19 +163,11 @@ export default function ProjectCard() {
                     <span className="commit-dot" aria-hidden />
                     <span className="section-label">{t("projects.archiveLabel")}</span>
                     <span className="archive-rule-line" aria-hidden />
-                    <span className="section-label" style={{ fontVariantNumeric: "tabular-nums" }}>
-                      {t("projects.archiveCount", { count: filterTabs[0].count })}
-                    </span>
                   </div>
 
                   <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
                     {hasFeatured && (
-                      <div className="flex flex-col gap-2.5 max-w-md">
-                        <h3 className="archive-title">{t("projects.moreTitle")}</h3>
-                        <p className="text-sm sm:text-base" style={{ color: "var(--color-muted)" }}>
-                          {t("projects.moreSubtitle")}
-                        </p>
-                      </div>
+                      <h3 className="archive-title">{t("projects.moreTitle")}</h3>
                     )}
                     {filterTabs.length > 1 && (
                       <FilterTabs tabs={filterTabs} activeId={categoryId} onChange={selectCategory} />

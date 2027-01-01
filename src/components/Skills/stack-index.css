@@ -73,10 +73,6 @@ html:not(.dark) .si {
 .si-legend-glyph.is-large {
   font-size: 1.6rem;
 }
-.si-legend-glyph.is-small {
-  font-size: 0.95rem;
-  color: var(--si-tried-color);
-}
 .si-legend-glyph sup {
   font-family: var(--font-mono);
   font-size: 0.6rem;

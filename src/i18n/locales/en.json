@@ -29,10 +29,7 @@
     "resume": "Resume"
   },
   "skills": {
-    "label": "What I Use",
-    "title1": "The stack,",
-    "title2": "every project a thread.",
-    "desc": "Six layers, from the screen down to the language. Every line of light is a project I shipped, running through the tools it was built with.",
+    "label": "Skills",
     "layer": {
       "interface": "Interface",
       "mobile": "Mobile",
@@ -41,28 +38,25 @@
       "tooling": "Tooling & AI",
       "languages": "Languages"
     },
-    "layerMeta": "{{tools}} tools · {{uses}} uses",
-    "shippedIn_zero": "Not in a shipped project yet",
-    "shippedIn_one": "Shipped in 1 project",
-    "shippedIn_other": "Shipped in {{count}} projects",
-    "thread": "Project thread",
-    "legendShipped": "Size follows projects shipped",
-    "legendTried": "Tried, not shipped yet",
+    "layerMeta": "{{tools}} tools",
+    "shippedIn_zero": "Not used in a project yet",
+    "shippedIn_one": "Used in 1 project",
+    "shippedIn_other": "Used in {{count}} projects",
+    "thread": "Project",
+    "legendShipped": "Bigger = more projects",
     "listLabel": "Tools by stack layer",
-    "hintHover": "Hover a tool to see where it shipped",
-    "hintTap": "Tap a tool to see where it shipped",
+    "hintHover": "Hover a tool to see its projects",
+    "hintTap": "Tap a tool to see its projects",
     "openProject": "Open {{name}}",
-    "hintKeys": "← → between tools · Tab to projects"
+    "hintKeys": "← → between tools · Tab to projects",
+    "title": "What I use"
   },
   "projects": {
     "label": "Selected Work",
     "title": "Projects I've worked on",
-    "subtitle": "Selected work from the past few years.",
-    "featuredLabel": "Featured Showcase",
-    "featuredHint": "Scroll to explore",
+    "featuredLabel": "Featured",
     "featuredBadge": "Featured",
     "moreTitle": "More Projects",
-    "moreSubtitle": "Other builds, experiments, and client work.",
     "view": "View project",
     "visitLive": "Explore",
     "all": "All",
@@ -83,14 +77,13 @@
     "builtWith": "Built with",
     "moreSkills": "{{count}} more",
     "archiveLabel": "Archive",
-    "archiveCount": "Total {{count}}",
     "filterLabel": "Filter projects by category",
-    "loading": "Loading projects"
+    "loading": "Loading projects",
+    "metaDescription": "Web and mobile apps, APIs and developer packages by Mohammed Alajmi."
   },
   "experience": {
     "label": "Career",
     "title": "Work Experience",
-    "subtitle": "Companies I've worked at and the roles I held.",
     "current": "CURRENT",
     "present": "Present",
     "empty": "No experience entries yet",
@@ -102,14 +95,13 @@
     "projectsLabel": "What I built",
     "projectsHeading": "Projects at {{company}}",
     "viewRole": "View role",
-    "showing": "{{shown}} of {{total}} roles"
+    "showing": "{{shown}} of {{total}} roles",
+    "metaDescription": "Companies Mohammed Alajmi has worked at, and the projects from each role."
   },
   "contact": {
-    "label": "Get in Touch",
-    "title": "Let's build",
-    "titleMuted": "something together.",
-    "intro": "Got a project in mind? I'd love to hear about it.",
-    "directTitle": "Or reach me directly",
+    "label": "Contact",
+    "title": "Get in touch",
+    "directTitle": "Email and social",
     "backSoon": "I'll get back to you soon.",
     "sending": "Sending…",
     "email": "Email address",
@@ -118,14 +110,14 @@
     "received": "Got your message, thanks!",
     "placeholder": {
       "email": "your@email.com",
-      "message": "Tell me about your project..."
+      "message": "Write your message"
     },
-    "emailLabel": "Write to me",
+    "emailLabel": "Email",
     "copy": "Copy email",
     "copied": "Copied",
     "copiedAnnounce": "Email address copied to clipboard",
     "copyFailed": "Couldn't copy. Select the address instead.",
-    "formTitle": "Or leave a message",
+    "formTitle": "Send a message",
     "formError": "Something went wrong. Try again, or email me directly.",
     "sendAnother": "Send another message"
   },
@@ -140,8 +132,8 @@
   },
   "error": {
     "eyebrow": "Error",
-    "title": "Lost in the stack",
-    "subtitle": "This route doesn't exist — the page may have moved, or the URL is off.",
+    "title": "Page not found",
+    "subtitle": "The page may have moved, or the link is wrong.",
     "notFound": "404 Not Found",
     "cta": "Back to home"
   },
@@ -316,7 +308,7 @@
   },
   "detail": {
     "visit": "Visit",
-    "privateNote": "No public link for this one",
+    "privateNote": "No public link",
     "type": "Type",
     "builtAt": "Built at",
     "about": "About the project",
@@ -327,7 +319,7 @@
     "nextProject": "Next project",
     "screenshot": "Screenshot of {{title}}",
     "loadFailed": "This page couldn't load",
-    "loadFailedHint": "The page is still here, but its details didn't arrive. Check your connection and try again.",
+    "loadFailedHint": "Check your connection and try again.",
     "retry": "Try again",
     "position": "Project {{n}} of {{total}}",
     "dates": "Dates",

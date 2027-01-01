@@ -399,18 +399,6 @@ export default function FeaturedProjectStack({ projects }: { projects: Project[]
           />
           <span className="section-label">{t("projects.featuredLabel")}</span>
         </div>
-        {projects.length > 1 && (
-          <span
-            className="text-[11px] hidden sm:inline"
-            style={{
-              fontFamily: "var(--font-mono)",
-              color: "var(--color-muted)",
-              letterSpacing: "calc(0.08em * var(--tracking-scale))",
-            }}
-          >
-            {t("projects.featuredHint")}
-          </span>
-        )}
       </div>
 
       {/* Sticky stack container — intentionally NO overflow-hidden so sticky works */}

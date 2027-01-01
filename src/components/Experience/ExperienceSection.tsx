@@ -313,10 +313,8 @@ export default function ExperienceSection() {
       <Reveal className="w-full flex flex-col gap-12 sm:gap-16">
         <SectionHeader
           id="experience-title"
-          index="03"
           label={t("experience.label")}
           title={t("experience.title")}
-          subtitle={t("experience.subtitle")}
           aside={
             <Link to="/experience" className="exp-aside-link">
               {t("experience.viewFullTimeline")}

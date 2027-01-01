@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useForm, ValidationError } from "@formspree/react";
 import { AnimatePresence, motion } from "motion/react";
 import { useTranslation } from "react-i18next";
-import { FaGithub, FaLinkedin, FaArrowRight, FaCheck } from "react-icons/fa";
+import { FaGithub, FaLinkedin, FaArrowRight, FaCheck, FaEnvelope } from "react-icons/fa";
 import { FaSquareXTwitter } from "react-icons/fa6";
 import { FiArrowUpRight, FiCopy, FiCheck, FiAlertCircle } from "react-icons/fi";
 import { Reveal } from "../../motion/Reveal";
@@ -82,7 +82,6 @@ export default function ContactForm() {
   const { t } = useTranslation();
   const profile = useProfile();
   const address = addressFrom(profile.Email);
-  const [local, domain] = address.split("@");
   const { state: copyState, copy } = useCopy(address);
   // Move focus to the confirmation as it mounts (after the form's exit), so
   // keyboard and screen-reader users land on it rather than on a submit
@@ -106,81 +105,42 @@ export default function ContactForm() {
           the real position even before the reveal has played. */}
       <div className="flex flex-col gap-14 sm:gap-20">
         <SectionHeader
-          index="05"
           label={t("contact.label")}
           title={t("contact.title")}
-          titleMuted={t("contact.titleMuted")}
-          subtitle={t("contact.intro")}
         />
-
-        {/* The closing moment: the address itself, as big as the headline. */}
-        <Reveal className="flex flex-col gap-5">
-          <p className="section-label flex items-center gap-3">
-            <span
-              aria-hidden
-              className="w-2 h-2 rounded-full"
-              style={{ background: "var(--color-signal)", boxShadow: "0 0 0 4px var(--color-signal-soft)" }}
-            />
-            {t("contact.emailLabel")}
-          </p>
-          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-end gap-5 sm:gap-8">
-            <a href={profile.Email} className="contact-email self-start" dir="ltr">
-              {/* A soft break before "@" lets a long address wrap cleanly on
-                  phones instead of splitting at an arbitrary letter. */}
-              {local}
-              {domain && (
-                <>
-                  <wbr />@{domain}
-                </>
-              )}
-              <FiArrowUpRight className="contact-email-arrow" aria-hidden strokeWidth={2.25} />
-            </a>
-            <button
-              type="button"
-              onClick={copy}
-              data-state={copyState}
-              className="contact-copy btn-ghost self-start sm:self-auto sm:mb-2 inline-flex items-center gap-2 h-11 px-5 rounded-full text-sm font-semibold"
-            >
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.span key={copyState === "copied" ? "on" : "off"} className="flex" {...fade}>
-                  {copyState === "copied" ? <FiCheck size={15} aria-hidden /> : <FiCopy size={15} aria-hidden />}
-                </motion.span>
-              </AnimatePresence>
-              {/* Both labels share one grid cell, so the pill never resizes. */}
-              <span className="inline-grid">
-                <span
-                  className="col-start-1 row-start-1 transition-opacity duration-200"
-                  style={{ opacity: copyState === "copied" ? 0 : 1 }}
-                  aria-hidden={copyState === "copied"}
-                >
-                  {t("contact.copy")}
-                </span>
-                <span
-                  className="col-start-1 row-start-1 transition-opacity duration-200"
-                  style={{ opacity: copyState === "copied" ? 1 : 0 }}
-                  aria-hidden={copyState !== "copied"}
-                >
-                  {t("contact.copied")}
-                </span>
-              </span>
-            </button>
-          </div>
-          {/* Announced once per press; the visual swap above is decoration. */}
-          <p className="sr-only" role="status" aria-live="polite">
-            {copyState === "copied" ? t("contact.copiedAnnounce") : ""}
-          </p>
-          {copyState === "failed" && (
-            <p className="text-sm" role="alert" style={{ color: "var(--color-muted)" }}>
-              {t("contact.copyFailed")}
-            </p>
-          )}
-        </Reveal>
 
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
           {/* Direct channels */}
           <Reveal className="lg:col-span-4 flex flex-col gap-5" delay={STAGGER}>
             <p className="section-label">{t("contact.directTitle")}</p>
             <ul className="flex flex-col" style={{ borderTop: "1px solid var(--color-border)" }}>
+              <li className="contact-email-row">
+                <a href={profile.Email} className="contact-channel">
+                  <FaEnvelope size={17} aria-hidden style={{ flexShrink: 0 }} />
+                  <span className="text-sm font-semibold">{t("contact.emailLabel")}</span>
+                  <span
+                    className="flex-1 min-w-0 truncate text-xs text-end"
+                    dir="ltr"
+                    style={{ color: "var(--color-muted)", fontFamily: "var(--font-mono)" }}
+                  >
+                    {address}
+                  </span>
+                </a>
+                <button
+                  type="button"
+                  onClick={copy}
+                  data-state={copyState}
+                  className="contact-copy"
+                  aria-label={t("contact.copy")}
+                  title={copyState === "copied" ? t("contact.copied") : t("contact.copy")}
+                >
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.span key={copyState === "copied" ? "on" : "off"} className="flex" {...fade}>
+                      {copyState === "copied" ? <FiCheck size={16} aria-hidden /> : <FiCopy size={16} aria-hidden />}
+                    </motion.span>
+                  </AnimatePresence>
+                </button>
+              </li>
               {channels.map(({ href, Icon, label }) => (
                 <li key={label}>
                   <a href={href} target="_blank" rel="noopener noreferrer" className="contact-channel">
@@ -198,6 +158,15 @@ export default function ContactForm() {
                 </li>
               ))}
             </ul>
+            {/* Announced once per press; the icon swap above is decoration. */}
+            <p className="sr-only" role="status" aria-live="polite">
+              {copyState === "copied" ? t("contact.copiedAnnounce") : ""}
+            </p>
+            {copyState === "failed" && (
+              <p className="text-sm" role="alert" style={{ color: "var(--color-muted)" }}>
+                {t("contact.copyFailed")}
+              </p>
+            )}
           </Reveal>
 
           {/* Form */}

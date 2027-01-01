@@ -580,16 +580,14 @@ html.has-custom-cursor :is(input[type="checkbox"], input[type="radio"], input[ty
 [dir="rtl"] .section-header-line {
   transform-origin: right;
 }
+/* The title gets the whole width. The link shares its last line when there is
+   room, and drops below when there isn't. */
 .section-header-body {
-  display: grid;
-  gap: 1.5rem;
-  align-items: end;
-}
-@media (min-width: 1024px) {
-  .section-header-body {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
-    gap: 4rem;
-  }
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
 }
 .section-title {
   font-family: var(--font-display);
@@ -613,16 +611,6 @@ html.has-custom-cursor :is(input[type="checkbox"], input[type="radio"], input[ty
   padding-bottom: 0.3em;
   margin-bottom: -0.3em;
 }
-.section-header-aside {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  max-width: 26rem;
-  color: var(--color-muted);
-  font-size: 0.975rem;
-  line-height: 1.65;
-}
-
 /* ── Skills stack ──────────────────────────────────────── */
 /* Holds the 3D stage's exact height while its chunk loads, so the page doesn't
    jump when it arrives. Keep in step with .stack-stage in stack/stack.css. */

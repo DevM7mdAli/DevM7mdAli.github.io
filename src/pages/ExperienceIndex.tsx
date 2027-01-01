@@ -16,7 +16,7 @@ export default function ExperienceIndex() {
 
   useDocumentMeta({
     title: t("experience.pageTitle"),
-    description: t("experience.subtitle"),
+    description: t("experience.metaDescription"),
     canonicalPath: "/experience",
   });
 
@@ -36,9 +36,6 @@ export default function ExperienceIndex() {
         >
           {t("experience.pageTitle")}
         </h1>
-        <p className="text-base max-w-xl" style={{ color: "var(--color-muted)" }}>
-          {t("experience.subtitle")}
-        </p>
       </div>
 
       {isLoading ? (

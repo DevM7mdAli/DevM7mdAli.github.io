@@ -1,64 +1,6 @@
-/* ── Contact (chapter 05) ─────────────────────────────────────────────────
-   The page's closing moment: one oversized address to write to, a copy
-   button, and a quiet form for anyone who'd rather not open a mail client. */
-
-/* The address is always set left-to-right (the link carries dir="ltr"), so
-   its underline and arrow keep their Latin direction in Arabic too. */
-.contact-email {
-  position: relative;
-  display: inline-block;
-  max-width: 100%;
-  font-family: var(--font-display);
-  font-weight: 500;
-  font-size: clamp(1.6rem, 4.9vw, 4.75rem);
-  line-height: 1.05;
-  letter-spacing: calc(-0.035em * var(--tracking-scale));
-  color: var(--color-text);
-  overflow-wrap: anywhere;
-  padding-bottom: 0.12em;
-  /* Underline as a background so it can fill with chrome from the start edge. */
-  background-image:
-    linear-gradient(var(--color-signal), var(--color-signal)),
-    linear-gradient(var(--color-border), var(--color-border));
-  background-size:
-    0% 2px,
-    100% 1px;
-  background-position:
-    left bottom,
-    left bottom;
-  background-repeat: no-repeat;
-  transition:
-    background-size 0.7s var(--ease-out),
-    color 0.3s ease;
-}
-.contact-email:hover,
-.contact-email:focus-visible {
-  background-size:
-    100% 2px,
-    100% 1px;
-}
-.contact-email:focus-visible {
-  outline: 2px solid var(--color-signal);
-  outline-offset: 6px;
-  border-radius: 6px;
-}
-.contact-email-arrow {
-  display: inline-block;
-  vertical-align: -0.02em;
-  margin-inline-start: 0.18em;
-  width: 0.62em;
-  height: 0.62em;
-  color: var(--color-signal);
-  transition: transform 0.5s var(--ease-out);
-}
-.contact-email:hover .contact-email-arrow {
-  transform: translate(0.06em, -0.06em) rotate(45deg);
-}
-
-.contact-copy[data-state="copied"] {
-  border-color: var(--color-signal);
-  color: var(--color-signal);
-}
+/* ── Contact ──────────────────────────────────────────────────────────────
+   Email and profiles in one list, next to a form for anyone who'd rather not
+   open a mail client. */
 
 /* Direct channels: hairline rows that light up on hover. */
 .contact-channel {
@@ -97,6 +39,42 @@
 }
 [dir="rtl"] .contact-channel:hover .contact-channel-arrow {
   transform: scaleX(-1) translate(2px, -2px);
+}
+
+/* The email row: the link writes an email, the button copies the address and
+   sits where the other rows have their arrow. */
+.contact-email-row {
+  display: flex;
+}
+.contact-email-row .contact-channel {
+  flex: 1;
+  min-width: 0;
+}
+.contact-copy {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding-inline-start: 0.9rem;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-muted);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+/* Widens the press area past the small icon. */
+.contact-copy::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline: 0 -0.9rem;
+}
+.contact-copy:hover,
+.contact-copy[data-state="copied"] {
+  color: var(--color-signal);
+}
+.contact-copy:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 2px;
+  border-radius: 6px;
 }
 
 /* Form card */
@@ -195,13 +173,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .contact-email,
-  .contact-email-arrow,
+  .contact-copy,
   .contact-channel,
   .contact-channel-arrow {
     transition: none;
   }
-  .contact-email:hover .contact-email-arrow,
   .contact-channel:hover .contact-channel-arrow {
     transform: none;
   }

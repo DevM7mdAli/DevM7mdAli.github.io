@@ -3,17 +3,11 @@ import { motion } from "motion/react";
 import { EASE_OUT } from "../motion/tokens";
 
 type Props = {
-  /** Two-digit chapter number shown before the label, e.g. "02". */
-  index: string;
-  /** Small mono label, e.g. "What I use". */
+  /** Small mono label, e.g. "Skills". */
   label: string;
   /** The headline. Plain string; words rise in one by one. */
   title: string;
-  /** Optional second headline line, shown muted. */
-  titleMuted?: string;
-  /** Optional supporting copy, sits to the end side on large screens. */
-  subtitle?: string;
-  /** Extra content under the subtitle (e.g. a "view all" link). */
+  /** Optional link (e.g. "view all"), sits at the far end of the title's line when both fit, below it otherwise. */
   aside?: React.ReactNode;
   id?: string;
 };
@@ -23,9 +17,9 @@ const word = {
   visible: { y: "0%", transition: { duration: 0.9, ease: EASE_OUT } },
 };
 
-function Words({ text, muted }: { text: string; muted?: boolean }) {
+function Words({ text }: { text: string }) {
   return (
-    <span className="block" style={muted ? { color: "var(--color-muted)" } : undefined}>
+    <span className="block">
       {text.split(" ").map((w, i) => (
         <Fragment key={i}>
           <span className="section-title-mask">
@@ -42,12 +36,11 @@ function Words({ text, muted }: { text: string; muted?: boolean }) {
 }
 
 /**
- * The one header every homepage section uses: a numbered chapter label with a
- * hairline, a large display title that rises word by word, and supporting
- * copy pushed to the end side on wide screens. Keeping it shared is what
+ * The one header every homepage section uses: a small label with a hairline, a large display title that rises word by word, and an optional
+ * link pushed to the far end of the title's line. Keeping it shared is what
  * makes the page read as one piece instead of five components.
  */
-export default function SectionHeader({ index, label, title, titleMuted, subtitle, aside, id }: Props) {
+export default function SectionHeader({ label, title, aside, id }: Props) {
   return (
     <motion.header
       className="section-header"
@@ -63,9 +56,6 @@ export default function SectionHeader({ index, label, title, titleMuted, subtitl
           visible: { opacity: 1, transition: { duration: 0.6, ease: EASE_OUT } },
         }}
       >
-        <span className="section-label" style={{ color: "var(--color-signal)" }}>
-          {index}
-        </span>
         <span className="section-label">{label}</span>
         <motion.span
           aria-hidden
@@ -80,17 +70,14 @@ export default function SectionHeader({ index, label, title, titleMuted, subtitl
       <div className="section-header-body">
         <h2 id={id} className="section-title">
           <Words text={title} />
-          {titleMuted && <Words text={titleMuted} muted />}
         </h2>
-        {(subtitle || aside) && (
+        {aside && (
           <motion.div
-            className="section-header-aside"
             variants={{
               hidden: { opacity: 0, y: 16 },
               visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease: EASE_OUT, delay: 0.2 } },
             }}
           >
-            {subtitle && <p>{subtitle}</p>}
             {aside}
           </motion.div>
         )}

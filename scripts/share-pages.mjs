@@ -61,7 +61,7 @@ function describe({ projects, roles }) {
     {
       path: "/experience",
       title: "Experience",
-      description: "Where Mohammed Alajmi has worked, in which roles, and what came out of each one.",
+      description: "Companies Mohammed Alajmi has worked at, and the projects from each role.",
     },
   ];
   for (const p of projects) {

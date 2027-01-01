@@ -315,12 +315,6 @@ export default function StackIndex({ model }: { model: StackModel }) {
             </span>
             {t("skills.legendShipped")}
           </span>
-          <span className="si-legend-item">
-            <span className="si-legend-glyph is-small" aria-hidden>
-              Aa
-            </span>
-            {t("skills.legendTried")}
-          </span>
         </p>
         <p className="si-hint">
           <span className="si-hint-hover">{t("skills.hintHover")}</span>
@@ -456,7 +450,7 @@ function Row({
           <span id={labelId}>{layer.label}</span>
         </span>
         <span id={metaId} className="si-label-meta">
-          {t("skills.layerMeta", { tools: layer.tools.length, uses: weighted ? layer.uses : "–" })}
+          {t("skills.layerMeta", { tools: layer.tools.length })}
         </span>
       </motion.div>
 

@@ -295,10 +295,7 @@ export default function StackScene({ model }: StackSceneProps) {
                     <span className="stack-layer-name">{layer.label}</span>
                   </span>
                   <span className="stack-layer-meta">
-                    {t("skills.layerMeta", {
-                      tools: layer.tools.length,
-                      uses: layer.uses,
-                    })}
+                    {t("skills.layerMeta", { tools: layer.tools.length })}
                   </span>
                 </span>
               </h3>

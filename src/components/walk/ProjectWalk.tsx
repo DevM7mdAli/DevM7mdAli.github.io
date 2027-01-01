@@ -225,11 +225,8 @@ function Walk({ projects }: Props) {
         <div className="absolute inset-0 walk-shade pointer-events-none" />
 
         <div className="relative z-10 h-[100svh] w-full max-w-7xl mx-auto px-6 sm:px-10 lg:px-16 flex flex-col justify-between pt-28 pb-10 sm:pb-12 pointer-events-none">
-          <motion.div style={{ opacity: introOpacity }} className="flex flex-col gap-3 max-w-md">
+          <motion.div style={{ opacity: introOpacity }} className="max-w-md">
             <span className="section-label">{t("projects.featuredLabel")}</span>
-            <p className="text-sm" style={{ color: "var(--color-muted)" }}>
-              {t("projects.featuredHint")}
-            </p>
           </motion.div>
 
           <div className="flex flex-col gap-8">

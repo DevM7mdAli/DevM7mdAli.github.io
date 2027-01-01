@@ -32,11 +32,8 @@ export default function Skills() {
       <Reveal className="w-full flex flex-col gap-12 sm:gap-16">
         <SectionHeader
           id="skills-title"
-          index="02"
           label={t("skills.label")}
-          title={t("skills.title1")}
-          titleMuted={t("skills.title2")}
-          subtitle={t("skills.desc")}
+          title={t("skills.title")}
         />
       </Reveal>
       {use3d ? (

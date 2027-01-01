@@ -16,7 +16,7 @@ export default function ProjectIndex() {
 
   useDocumentMeta({
     title: t("projects.pageTitle"),
-    description: t("projects.subtitle"),
+    description: t("projects.metaDescription"),
     canonicalPath: "/projects",
   });
 
@@ -42,16 +42,13 @@ export default function ProjectIndex() {
   return (
     <PageShell backTo="/" backLabel={t("common.backHome")}>
       <div className="flex flex-col gap-3">
-        <span className="section-label">{t("projects.label")}</span>
+        <span className="section-label">{t("projects.archiveLabel")}</span>
         <h1
           className="text-4xl sm:text-5xl font-bold tracking-tight"
           style={{ fontFamily: "var(--font-display)" }}
         >
           {t("projects.pageTitle")}
         </h1>
-        <p className="text-base max-w-xl" style={{ color: "var(--color-muted)" }}>
-          {t("projects.subtitle")}
-        </p>
       </div>
 
       {isLoading ? (
