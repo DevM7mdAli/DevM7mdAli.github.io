@@ -141,14 +141,9 @@
   font-size: 0.68rem;
   opacity: 0.6;
 }
+/* On the pill the count takes the label's colour, which suits both themes. */
 .archive-filter-btn[aria-pressed="true"] .archive-filter-count {
-  color: var(--color-signal);
-  opacity: 1;
-}
-/* On the light theme the pill is near-black, so the graphite accent would
-   sink into it; borrow the night chrome for the count. */
-html:not(.dark) .archive-filter-btn[aria-pressed="true"] .archive-filter-count {
-  color: #ffffff;
+  opacity: 0.75;
 }
 
 /* ── Card ───────────────────────────────────────────────── */
