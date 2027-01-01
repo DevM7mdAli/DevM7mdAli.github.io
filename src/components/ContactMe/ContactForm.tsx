@@ -226,7 +226,6 @@ export default function ContactForm() {
 
                     <div className="flex flex-col gap-2">
                       <label htmlFor="contact-email" className="contact-label">
-                        <span className="contact-label-index" aria-hidden>01</span>
                         {t("contact.email")}
                       </label>
                       <input
@@ -250,7 +249,6 @@ export default function ContactForm() {
 
                     <div className="flex flex-col gap-2">
                       <label htmlFor="contact-message" className="contact-label">
-                        <span className="contact-label-index" aria-hidden>02</span>
                         {t("contact.message")}
                       </label>
                       <textarea

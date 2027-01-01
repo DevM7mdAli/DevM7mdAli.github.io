@@ -217,16 +217,9 @@ html:not(.dark) .si-end::before {
   }
 }
 .si-label-name {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.85em;
   letter-spacing: calc(0.22em * var(--tracking-scale));
   text-transform: uppercase;
   color: var(--color-text);
-}
-.si-label-index {
-  color: var(--color-signal);
-  letter-spacing: calc(0.1em * var(--tracking-scale));
 }
 .si-label-meta {
   letter-spacing: calc(0.06em * var(--tracking-scale));

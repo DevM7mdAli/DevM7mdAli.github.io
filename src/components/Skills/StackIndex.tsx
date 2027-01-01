@@ -444,9 +444,6 @@ function Row({
         }}
       >
         <span className="si-label-name">
-          <span className="si-label-index" aria-hidden>
-            {String(layer.index + 1).padStart(2, "0")}
-          </span>
           <span id={labelId}>{layer.label}</span>
         </span>
         <span id={metaId} className="si-label-meta">

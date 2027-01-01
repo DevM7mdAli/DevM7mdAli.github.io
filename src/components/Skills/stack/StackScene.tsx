@@ -53,7 +53,6 @@ function useNear(ref: React.RefObject<HTMLElement | null>, margin: string) {
   return near;
 }
 
-const pad = (n: number) => String(n).padStart(2, "0");
 const CARD_ID = "stack-card";
 /** Tools named in the tour caption; the thread itself shows them all. */
 const CAPTION_TOOLS = 5;
@@ -288,12 +287,7 @@ export default function StackScene({ model }: StackSceneProps) {
               >
                 <span className="stack-layer-dot" aria-hidden />
                 <span className="stack-layer-text">
-                  <span className="stack-layer-head">
-                    <span className="stack-layer-index" aria-hidden>
-                      {pad(layer.index + 1)}
-                    </span>
-                    <span className="stack-layer-name">{layer.label}</span>
-                  </span>
+                  <span className="stack-layer-name">{layer.label}</span>
                   <span className="stack-layer-meta">
                     {t("skills.layerMeta", { tools: layer.tools.length })}
                   </span>

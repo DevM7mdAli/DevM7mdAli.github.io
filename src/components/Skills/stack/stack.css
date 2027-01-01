@@ -93,7 +93,7 @@
   list-style: none;
 }
 
-/* Layer label: commit dot, index, name, meta. Tracks its ring's edge. */
+/* Layer label: commit dot, name, meta. Tracks its ring's edge. */
 .stack-layer-label {
   position: absolute;
   top: 0;
@@ -122,10 +122,6 @@
   flex-direction: column;
   gap: 0.45rem;
 }
-.stack-layer-head {
-  display: flex;
-  gap: 0.6rem;
-}
 .stack-layer-dot {
   width: 7px;
   height: 7px;
@@ -141,9 +137,6 @@
 .stack-layer-label[data-active] .stack-layer-dot {
   background: #fff;
   box-shadow: 0 0 0 3px var(--color-signal-soft);
-}
-.stack-layer-index {
-  color: inherit;
 }
 .stack-layer-meta {
   color: var(--stack-faint);
